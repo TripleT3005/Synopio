@@ -5,6 +5,7 @@
     <Copyright>Copyright (c) 2026 TripleT3005</Copyright>
     <RepositoryUrl>https://github.com/TripleT3005/Synopio</RepositoryUrl>
     <PackageProjectUrl>https://ckass.de/synopio/</PackageProjectUrl>
+    <DotNetVersion>10.0</DotNetVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

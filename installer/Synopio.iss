@@ -10,7 +10,11 @@
 #ifndef RepositoryUrl
   #error Pass RepositoryUrl from Directory.Build.props with /DRepositoryUrl=...
 #endif
-#define RuntimeUrl "https://dotnet.microsoft.com/download/dotnet/10.0"
+#ifndef DotNetVersion
+  #error Pass DotNetVersion from Directory.Build.props with /DDotNetVersion=...
+#endif
+#define DotNetMajor Copy(DotNetVersion, 1, Pos(".", DotNetVersion) - 1)
+#define RuntimeUrl "https://dotnet.microsoft.com/download/dotnet/" + DotNetVersion
 #define ProjectExtension ".synopio"
 #define ProjectProgId "Synopio.Project"
 
@@ -58,8 +62,8 @@ FileAssociation=Open Synopio project files (.synopio) with Synopio
 german.FileAssociation=Synopio-Projektdateien (.synopio) mit Synopio öffnen
 ProjectFile=Synopio project
 german.ProjectFile=Synopio-Projekt
-RuntimeMissing=Synopio needs the .NET 10 Desktop Runtime, which was not found on this computer.%n%nAfter the installation, download it from Microsoft and install it. Open the download page now?
-german.RuntimeMissing=Synopio benötigt die .NET 10 Desktop Runtime, die auf diesem Computer nicht gefunden wurde.%n%nLade sie nach der Installation bei Microsoft herunter und installiere sie. Downloadseite jetzt öffnen?
+RuntimeMissing=Synopio needs the .NET {#DotNetMajor} Desktop Runtime, which was not found on this computer.%n%nAfter the installation, download it from Microsoft and install it. Open the download page now?
+german.RuntimeMissing=Synopio benötigt die .NET {#DotNetMajor} Desktop Runtime, die auf diesem Computer nicht gefunden wurde.%n%nLade sie nach der Installation bei Microsoft herunter und installiere sie. Downloadseite jetzt öffnen?
 
 ; Tasks
 [Tasks]
@@ -98,7 +102,7 @@ var
   Versions: TFindRec;
 begin
   Result := False;
-  if FindFirst(ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App\10.*'), Versions) then
+  if FindFirst(ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App\{#DotNetMajor}.*'), Versions) then
   begin
     Result := True;
     FindClose(Versions);

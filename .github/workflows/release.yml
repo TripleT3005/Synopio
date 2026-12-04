@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         if: steps.version.outputs.exists == 'false'
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Check dependency updates in changelog
         if: steps.version.outputs.exists == 'false'
@@ -66,7 +66,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Restore
         run: dotnet restore Synopio.slnx --locked-mode
@@ -98,13 +98,14 @@ jobs:
           cd dist
           7z a -tzip -bso0 "$name.zip" "$name"
 
-      - name: Read project links
-        id: links
+      - name: Read project properties
+        id: project
         shell: pwsh
         run: |
-          $urls = (dotnet msbuild Synopio/Synopio.csproj -getProperty:RepositoryUrl -getProperty:PackageProjectUrl | ConvertFrom-Json).Properties
-          "repository=$($urls.RepositoryUrl)" >> $env:GITHUB_OUTPUT
-          "website=$($urls.PackageProjectUrl)" >> $env:GITHUB_OUTPUT
+          $properties = (dotnet msbuild Synopio/Synopio.csproj -getProperty:RepositoryUrl -getProperty:PackageProjectUrl -getProperty:DotNetVersion | ConvertFrom-Json).Properties
+          "repository=$($properties.RepositoryUrl)" >> $env:GITHUB_OUTPUT
+          "website=$($properties.PackageProjectUrl)" >> $env:GITHUB_OUTPUT
+          "dotnet=$($properties.DotNetVersion)" >> $env:GITHUB_OUTPUT
 
       - name: Build installer
         uses: TripleT3005/TripleT3005/actions/inno-setup@main
@@ -112,8 +113,9 @@ jobs:
           script: installer/Synopio.iss
           version: ${{ needs.version.outputs.version }}
           defines: |
-            AppUrl=${{ steps.links.outputs.website }}
-            RepositoryUrl=${{ steps.links.outputs.repository }}
+            AppUrl=${{ steps.project.outputs.website }}
+            RepositoryUrl=${{ steps.project.outputs.repository }}
+            DotNetVersion=${{ steps.project.outputs.dotnet }}
           check-files: |
             dist/Synopio-${{ needs.version.outputs.version }}-windows-x64-setup.exe
             publish/Synopio.exe

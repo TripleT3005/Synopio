@@ -11,6 +11,11 @@
           "xunit.v3.mtp-v2": "[4.0.3]"
         }
       },
+      "Markdig": {
+        "type": "Transitive",
+        "resolved": "1.6.0",
+        "contentHash": "rJEpDfPM8wrfXUgkNejjg2bJN9bciy44uVyRwKUI+92CnSmbaLeJTLPYcCdvgM4RFsKrhs8d2H2hO78yZpMl3g=="
+      },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
         "resolved": "2.23.0",
@@ -137,6 +142,7 @@
       "synopio.engine": {
         "type": "Project",
         "dependencies": {
+          "Markdig": "[1.6.0, )",
           "PdfPig": "[0.1.16, )"
         }
       }

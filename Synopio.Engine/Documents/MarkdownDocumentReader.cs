@@ -1,10 +1,18 @@
+using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
+using Markdig;
+using Markdig.Extensions.Tables;
+using Markdig.Extensions.Yaml;
+using Markdig.Syntax;
+using Markdig.Syntax.Inlines;
 
 namespace Synopio.Engine.Documents;
 
-public sealed partial class MarkdownDocumentReader : IDocumentReader
+public sealed class MarkdownDocumentReader : IDocumentReader
 {
+    // Fields
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UsePipeTables().UseYamlFrontMatter().Build();
+
     // Properties
     public IReadOnlyCollection<string> Extensions { get; } = [".md", ".markdown"];
 
@@ -17,25 +25,108 @@ public sealed partial class MarkdownDocumentReader : IDocumentReader
             FileName = fileName,
             Sha256 = sha256,
             HasLayout = false,
-            Lines = TextDocumentReader.Parse(RemoveBlockMarkers(reader.ReadToEnd())),
+            Lines = Parse(reader.ReadToEnd()),
         };
     }
 
-    internal static string RemoveBlockMarkers(string text)
+    internal static List<SourceLine> Parse(string markdown)
     {
-        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
-            .Select(line => HeadingPattern().IsMatch(line)
-                ? HeadingClosePattern().Replace(BlockMarkerPattern().Replace(line, string.Empty), string.Empty)
-                : BlockMarkerPattern().Replace(line, string.Empty));
-        return string.Join('\n', lines);
+        var lines = new List<SourceLine>();
+        AddBlocks(Markdown.Parse(markdown, Pipeline), string.Empty, lines);
+        return lines;
     }
 
-    [GeneratedRegex(@"^\s{0,3}(#{1,6}\s+|>\s?)")]
-    private static partial Regex BlockMarkerPattern();
+    // Blocks
+    private static void AddBlocks(ContainerBlock container, string prefix, List<SourceLine> lines)
+    {
+        foreach (var block in container)
+        {
+            switch (block)
+            {
+                case ListBlock list:
+                    AddList(list, lines);
+                    break;
+                case Table table:
+                    foreach (var cell in table.OfType<TableRow>().SelectMany(row => row.OfType<TableCell>()))
+                    {
+                        AddBlocks(cell, string.Empty, lines);
+                    }
 
-    [GeneratedRegex(@"^\s{0,3}#{1,6}\s")]
-    private static partial Regex HeadingPattern();
+                    break;
+                case ContainerBlock nested:
+                    AddBlocks(nested, prefix, lines);
+                    break;
+                case YamlFrontMatterBlock or HtmlBlock:
+                    break;
+                case CodeBlock code:
+                    foreach (var line in code.Lines.Lines.Take(code.Lines.Count))
+                    {
+                        AddLine(line.ToString(), lines);
+                    }
 
-    [GeneratedRegex(@"\s+#+\s*$")]
-    private static partial Regex HeadingClosePattern();
+                    break;
+                case LeafBlock { Inline: { } inline }:
+                    AddLine(prefix + InlineText(inline), lines);
+                    break;
+            }
+
+            prefix = string.Empty;
+        }
+    }
+
+    private static void AddList(ListBlock list, List<SourceLine> lines)
+    {
+        foreach (var item in list.OfType<ListItemBlock>())
+        {
+            var marker = list.IsOrdered
+                ? item.Order.ToString(CultureInfo.InvariantCulture) + list.OrderedDelimiter + " "
+                : "• ";
+            AddBlocks(item, marker, lines);
+        }
+    }
+
+    private static void AddLine(string text, List<SourceLine> lines)
+    {
+        var trimmed = text.Trim();
+        if (trimmed.Length > 0)
+        {
+            lines.Add(new SourceLine(trimmed, 1) { StartsParagraph = true });
+        }
+    }
+
+    // Inlines
+    private static string InlineText(ContainerInline container)
+    {
+        var builder = new StringBuilder();
+        AppendInlines(container, builder);
+        return builder.ToString();
+    }
+
+    private static void AppendInlines(ContainerInline container, StringBuilder builder)
+    {
+        foreach (var inline in container)
+        {
+            switch (inline)
+            {
+                case LiteralInline literal:
+                    builder.Append(literal.Content.ToString());
+                    break;
+                case CodeInline code:
+                    builder.Append(code.Content);
+                    break;
+                case HtmlEntityInline entity:
+                    builder.Append(entity.Transcoded.ToString());
+                    break;
+                case AutolinkInline link:
+                    builder.Append(link.Url);
+                    break;
+                case LineBreakInline:
+                    builder.Append(' ');
+                    break;
+                case ContainerInline nested:
+                    AppendInlines(nested, builder);
+                    break;
+            }
+        }
+    }
 }

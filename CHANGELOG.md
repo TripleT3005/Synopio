@@ -6,6 +6,18 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
+## [0.1.3] – 2026-12-04
+
+### English
+
+#### Changed
+- Markdown files are read with a Markdown parser and compared as the text a reader sees: emphasis, link targets, escapes and table borders no longer appear as changes when a Markdown file is compared with a PDF, Word or text version. Numbered lists keep their numbers, bullet points are shown as `•`, and HTML and front matter are ignored.
+
+### Deutsch
+
+#### Geändert
+- Markdown-Dateien werden mit einem Markdown-Parser gelesen und als der Text verglichen, den man beim Lesen sieht: Hervorhebungen, Linkziele, Escape-Zeichen und Tabellenstriche erscheinen nicht mehr als Änderung, wenn eine Markdown-Datei mit einer PDF-, Word- oder Textfassung verglichen wird. Nummerierte Listen behalten ihre Nummern, Aufzählungspunkte erscheinen als `•`, HTML und Front Matter werden übergangen.
+
 ## [0.1.2] – 2026-11-06
 
 ### English

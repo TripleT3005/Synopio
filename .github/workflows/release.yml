@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -20,6 +24,7 @@ concurrency:
 jobs:
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
@@ -27,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Read version
@@ -73,8 +79,11 @@ jobs:
     needs: version
     if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
     runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -87,7 +96,7 @@ jobs:
         run: dotnet test --project Synopio.Engine.Tests -c Release
 
       - name: Publish
-        run: dotnet publish Synopio/Synopio.csproj --no-restore -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish
+        run: dotnet publish Synopio/Synopio.csproj --no-restore -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -warnaserror -o publish
 
       - name: Collect third-party licenses
         shell: pwsh
@@ -134,11 +143,13 @@ jobs:
     needs: [version, build]
     if: github.event_name != 'pull_request' && needs.version.outputs.exists == 'false'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
 

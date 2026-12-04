@@ -7,10 +7,12 @@ namespace Synopio.Services;
 public static partial class WindowBackdrop
 {
     // Constants
+    // DWMWA_SYSTEMBACKDROP_TYPE and DWMSBT_NONE from dwmapi.h
     private const int SystemBackdropTypeAttribute = 38;
     private const int NoBackdrop = 1;
 
     // Methods
+    // The runtime switch in Synopio.csproj keeps Mica out of the client area only; Windows still tints the title bar.
     public static void Disable(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);

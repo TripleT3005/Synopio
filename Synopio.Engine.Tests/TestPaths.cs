@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Synopio.Engine.Tests;
 
 internal static class TestPaths
@@ -20,4 +22,8 @@ internal static class TestPaths
     public static string LanguageDirectory => Path.Combine(RepositoryRoot, "lang");
 
     public static string TestDataDirectory => Path.Combine(RepositoryRoot, "testdata");
+
+    public static string RepositoryUrl =>
+        typeof(TestPaths).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == "RepositoryUrl").Value
+        ?? throw new InvalidOperationException("RepositoryUrl");
 }

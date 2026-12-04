@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Text;
+using Synopio.Engine.Localization;
 
-namespace Synopio.Engine.Localization;
+namespace Synopio.Engine.Tests;
 
-public static class LanguagesDocument
+internal static class LanguagesDocument
 {
-    // Constants
-    private const string IssuesUrl = "https://github.com/TripleT3005/Synopio/issues";
-
     // Fields
+    private static readonly string IssuesUrl = TestPaths.RepositoryUrl + "/issues";
+
     private static readonly (string Category, string Heading)[] Categories =
     [
         ("standard", "Standard languages / Standardsprachen"),
@@ -24,6 +24,7 @@ public static class LanguagesDocument
         var sorted = languages.OrderBy(language => language.Code, StringComparer.Ordinal).ToList();
         var builder = new StringBuilder();
         builder.Append(
+            CultureInfo.InvariantCulture,
             $"""
             # Languages
 

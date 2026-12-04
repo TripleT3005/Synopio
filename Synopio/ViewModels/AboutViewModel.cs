@@ -6,11 +6,6 @@ namespace Synopio.ViewModels;
 
 public sealed class AboutViewModel
 {
-    // Constants
-    public const string WebsiteUrl = "https://ckass.de/synopio/";
-    public const string WebsiteDisplay = "ckass.de/synopio";
-    public const string IssuesUrl = "https://github.com/TripleT3005/Synopio/issues";
-
     // Constructor
     public AboutViewModel()
     {
@@ -36,5 +31,16 @@ public sealed class AboutViewModel
 
     public static string Copyright => Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
 
+    public static string WebsiteUrl { get; } = Metadata("ProjectUrl");
+
+    public static string WebsiteDisplay { get; } = WebsiteUrl.Replace("https://", string.Empty, StringComparison.Ordinal).TrimEnd('/');
+
+    public static string IssuesUrl { get; } = Metadata("RepositoryUrl") + "/issues";
+
     public RelayCommand OpenLinkCommand { get; }
+
+    // Methods
+    private static string Metadata(string key) =>
+        Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>().Single(attribute => attribute.Key == key).Value
+        ?? throw new InvalidOperationException(key);
 }

@@ -117,7 +117,8 @@ jobs:
             choco install innosetup --no-progress -y
             $compiler = Find-Compiler
           }
-          & $compiler /Qp "/DAppVersion=$env:VERSION" installer\Synopio.iss
+          $urls = (dotnet msbuild Synopio/Synopio.csproj -getProperty:RepositoryUrl -getProperty:PackageProjectUrl | ConvertFrom-Json).Properties
+          & $compiler /Qp "/DAppVersion=$env:VERSION" "/DAppUrl=$($urls.PackageProjectUrl)" "/DRepositoryUrl=$($urls.RepositoryUrl)" installer\Synopio.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Check file versions

@@ -16,6 +16,7 @@
 		<ProjectReference Include="..\Synopio.Engine\Synopio.Engine.csproj" />
 	</ItemGroup>
 
+	<!-- The Fluent theme would otherwise draw Mica, which tints the window with the desktop background. -->
 	<ItemGroup>
 		<RuntimeHostConfigurationOption Include="Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop" Value="true" />
 	</ItemGroup>

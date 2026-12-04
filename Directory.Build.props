@@ -3,6 +3,8 @@
     <Version>0.1.2</Version>
     <Authors>TripleT3005</Authors>
     <Copyright>Copyright (c) 2026 TripleT3005</Copyright>
+    <RepositoryUrl>https://github.com/TripleT3005/Synopio</RepositoryUrl>
+    <PackageProjectUrl>https://ckass.de/synopio/</PackageProjectUrl>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -10,4 +12,8 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="RepositoryUrl" Value="$(RepositoryUrl)" />
+    <AssemblyMetadata Include="ProjectUrl" Value="$(PackageProjectUrl)" />
+  </ItemGroup>
 </Project>

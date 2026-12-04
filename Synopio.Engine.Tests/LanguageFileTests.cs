@@ -54,6 +54,17 @@ public partial class LanguageFileTests
     }
 
     [Fact]
+    public void EveryLanguageFileLinksToRepositoryIssues()
+    {
+        var expected = $"# Please report mistakes or better wording as an issue: {TestPaths.RepositoryUrl}/issues";
+
+        foreach (var path in Directory.EnumerateFiles(TestPaths.LanguageDirectory, "*" + LanguageFile.FileExtension))
+        {
+            Assert.Contains(expected, File.ReadLines(path));
+        }
+    }
+
+    [Fact]
     public void LanguageFilesOnlyUseKnownKeys()
     {
         var englishKeys = English.Entries.Keys.ToHashSet(StringComparer.Ordinal);

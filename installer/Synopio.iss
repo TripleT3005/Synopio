@@ -4,8 +4,12 @@
 #endif
 #define AppName "Synopio"
 #define AppExe "Synopio.exe"
-#define AppUrl "https://ckass.de/synopio/"
-#define RepositoryUrl "https://github.com/TripleT3005/Synopio"
+#ifndef AppUrl
+  #error Pass PackageProjectUrl from Directory.Build.props with /DAppUrl=...
+#endif
+#ifndef RepositoryUrl
+  #error Pass RepositoryUrl from Directory.Build.props with /DRepositoryUrl=...
+#endif
 #define RuntimeUrl "https://dotnet.microsoft.com/download/dotnet/10.0"
 #define ProjectExtension ".synopio"
 #define ProjectProgId "Synopio.Project"

@@ -6,9 +6,6 @@ namespace Synopio.Engine.Documents;
 
 public sealed class DocxDocumentReader : IDocumentReader
 {
-    // Constants
-    private const string WordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-
     // Properties
     public IReadOnlyCollection<string> Extensions { get; } = [".docx"];
 
@@ -42,7 +39,7 @@ public sealed class DocxDocumentReader : IDocumentReader
         reader.Read();
         while (!reader.EOF)
         {
-            if (reader.NamespaceURI == WordNamespace && reader.NodeType == XmlNodeType.Element && reader.LocalName == "t" && deletedDepth == 0)
+            if (reader.NamespaceURI == OpenXmlNamespaces.Word && reader.NodeType == XmlNodeType.Element && reader.LocalName == "t" && deletedDepth == 0)
             {
                 text.Append(reader.ReadElementContentAsString());
                 continue;
@@ -56,7 +53,7 @@ public sealed class DocxDocumentReader : IDocumentReader
 
         void HandleNode()
         {
-            if (reader.NamespaceURI != WordNamespace)
+            if (reader.NamespaceURI != OpenXmlNamespaces.Word)
             {
                 return;
             }
@@ -99,7 +96,7 @@ public sealed class DocxDocumentReader : IDocumentReader
                     text.Append(' ');
                     break;
                 case "br":
-                    if (reader.GetAttribute("type", WordNamespace) == "page")
+                    if (reader.GetAttribute("type", OpenXmlNamespaces.Word) == "page")
                     {
                         pendingPageBreaks++;
                     }

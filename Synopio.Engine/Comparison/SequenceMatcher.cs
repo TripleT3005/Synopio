@@ -3,6 +3,7 @@ namespace Synopio.Engine.Comparison;
 internal static class SequenceMatcher
 {
     // Constants
+    // Bounds memory and time for regions without unique anchors; larger regions stay unmatched.
     private const long MaximumTableSize = 2_500_000;
     private const int MaximumEqualityToDissolve = 2;
     private const int CleanupPasses = 4;

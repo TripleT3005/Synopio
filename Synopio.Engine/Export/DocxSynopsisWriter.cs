@@ -3,17 +3,17 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using Synopio.Engine.Comparison;
+using Synopio.Engine.Documents;
 
 namespace Synopio.Engine.Export;
 
 public static class DocxSynopsisWriter
 {
     // Constants
-    private const string WordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-    private const string RelationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private const string DeletedColor = "C00000";
     private const string InsertedColor = "00703C";
     private const string HeaderShading = "D9E8DF";
+    // A4 landscape with 1.5 cm margins, in twentieths of a point
     private const int PageWidth = 16838;
     private const int PageHeight = 11906;
     private const int PageMargin = 850;
@@ -42,27 +42,27 @@ public static class DocxSynopsisWriter
         using var writer = XmlWriter.Create(entryStream, new XmlWriterSettings { Encoding = new UTF8Encoding(false) });
 
         writer.WriteStartDocument(true);
-        writer.WriteStartElement("w", "document", WordNamespace);
-        writer.WriteStartElement("w", "body", WordNamespace);
+        writer.WriteStartElement("w", "document", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "body", OpenXmlNamespaces.Word);
 
         WriteParagraph(writer, [new Segment(options.Title, SegmentKind.Equal)], "Title");
 
         var columnWidth = (PageWidth - (2 * PageMargin)) / 2;
-        writer.WriteStartElement("w", "tbl", WordNamespace);
-        writer.WriteStartElement("w", "tblPr", WordNamespace);
+        writer.WriteStartElement("w", "tbl", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "tblPr", OpenXmlNamespaces.Word);
         WriteValueElement(writer, "tblStyle", "TableGrid");
-        writer.WriteStartElement("w", "tblW", WordNamespace);
-        writer.WriteAttributeString("w", "w", WordNamespace, (columnWidth * 2).ToString(CultureInfo.InvariantCulture));
-        writer.WriteAttributeString("w", "type", WordNamespace, "dxa");
+        writer.WriteStartElement("w", "tblW", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "w", OpenXmlNamespaces.Word, (columnWidth * 2).ToString(CultureInfo.InvariantCulture));
+        writer.WriteAttributeString("w", "type", OpenXmlNamespaces.Word, "dxa");
         writer.WriteEndElement();
         WriteValueElement(writer, "tblLayout", "fixed", "type");
         writer.WriteEndElement();
 
-        writer.WriteStartElement("w", "tblGrid", WordNamespace);
+        writer.WriteStartElement("w", "tblGrid", OpenXmlNamespaces.Word);
         for (var column = 0; column < 2; column++)
         {
-            writer.WriteStartElement("w", "gridCol", WordNamespace);
-            writer.WriteAttributeString("w", "w", WordNamespace, columnWidth.ToString(CultureInfo.InvariantCulture));
+            writer.WriteStartElement("w", "gridCol", OpenXmlNamespaces.Word);
+            writer.WriteAttributeString("w", "w", OpenXmlNamespaces.Word, columnWidth.ToString(CultureInfo.InvariantCulture));
             writer.WriteEndElement();
         }
 
@@ -79,25 +79,25 @@ public static class DocxSynopsisWriter
 
         writer.WriteEndElement();
 
-        writer.WriteStartElement("w", "sectPr", WordNamespace);
-        writer.WriteStartElement("w", "footerReference", WordNamespace);
-        writer.WriteAttributeString("w", "type", WordNamespace, "default");
-        writer.WriteAttributeString("r", "id", RelationshipNamespace, "rId3");
+        writer.WriteStartElement("w", "sectPr", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "footerReference", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "type", OpenXmlNamespaces.Word, "default");
+        writer.WriteAttributeString("r", "id", OpenXmlNamespaces.Relationships, "rId3");
         writer.WriteEndElement();
-        writer.WriteStartElement("w", "pgSz", WordNamespace);
-        writer.WriteAttributeString("w", "w", WordNamespace, PageWidth.ToString(CultureInfo.InvariantCulture));
-        writer.WriteAttributeString("w", "h", WordNamespace, PageHeight.ToString(CultureInfo.InvariantCulture));
-        writer.WriteAttributeString("w", "orient", WordNamespace, "landscape");
+        writer.WriteStartElement("w", "pgSz", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "w", OpenXmlNamespaces.Word, PageWidth.ToString(CultureInfo.InvariantCulture));
+        writer.WriteAttributeString("w", "h", OpenXmlNamespaces.Word, PageHeight.ToString(CultureInfo.InvariantCulture));
+        writer.WriteAttributeString("w", "orient", OpenXmlNamespaces.Word, "landscape");
         writer.WriteEndElement();
-        writer.WriteStartElement("w", "pgMar", WordNamespace);
+        writer.WriteStartElement("w", "pgMar", OpenXmlNamespaces.Word);
         foreach (var side in new[] { "top", "right", "bottom", "left" })
         {
-            writer.WriteAttributeString("w", side, WordNamespace, PageMargin.ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("w", side, OpenXmlNamespaces.Word, PageMargin.ToString(CultureInfo.InvariantCulture));
         }
 
-        writer.WriteAttributeString("w", "header", WordNamespace, "425");
-        writer.WriteAttributeString("w", "footer", WordNamespace, "425");
-        writer.WriteAttributeString("w", "gutter", WordNamespace, "0");
+        writer.WriteAttributeString("w", "header", OpenXmlNamespaces.Word, "425");
+        writer.WriteAttributeString("w", "footer", OpenXmlNamespaces.Word, "425");
+        writer.WriteAttributeString("w", "gutter", OpenXmlNamespaces.Word, "0");
         writer.WriteEndElement();
         writer.WriteEndElement();
 
@@ -113,14 +113,14 @@ public static class DocxSynopsisWriter
         using var writer = XmlWriter.Create(entryStream, new XmlWriterSettings { Encoding = new UTF8Encoding(false) });
 
         writer.WriteStartDocument(true);
-        writer.WriteStartElement("w", "ftr", WordNamespace);
-        writer.WriteStartElement("w", "p", WordNamespace);
-        writer.WriteStartElement("w", "pPr", WordNamespace);
+        writer.WriteStartElement("w", "ftr", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "p", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "pPr", OpenXmlNamespaces.Word);
         WriteValueElement(writer, "pStyle", "Footer");
-        writer.WriteStartElement("w", "tabs", WordNamespace);
-        writer.WriteStartElement("w", "tab", WordNamespace);
-        writer.WriteAttributeString("w", "val", WordNamespace, "right");
-        writer.WriteAttributeString("w", "pos", WordNamespace, (PageWidth - (2 * PageMargin)).ToString(CultureInfo.InvariantCulture));
+        writer.WriteStartElement("w", "tabs", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "tab", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "val", OpenXmlNamespaces.Word, "right");
+        writer.WriteAttributeString("w", "pos", OpenXmlNamespaces.Word, (PageWidth - (2 * PageMargin)).ToString(CultureInfo.InvariantCulture));
         writer.WriteEndElement();
         writer.WriteEndElement();
         writer.WriteEndElement();
@@ -132,8 +132,8 @@ public static class DocxSynopsisWriter
 
         if (options.ShowPageNumbers)
         {
-            writer.WriteStartElement("w", "r", WordNamespace);
-            writer.WriteStartElement("w", "tab", WordNamespace);
+            writer.WriteStartElement("w", "r", OpenXmlNamespaces.Word);
+            writer.WriteStartElement("w", "tab", OpenXmlNamespaces.Word);
             writer.WriteEndElement();
             writer.WriteEndElement();
             WriteRun(writer, options.PageLabel + " ");
@@ -149,8 +149,8 @@ public static class DocxSynopsisWriter
 
     private static void WriteRun(XmlWriter writer, string text)
     {
-        writer.WriteStartElement("w", "r", WordNamespace);
-        writer.WriteStartElement("w", "t", WordNamespace);
+        writer.WriteStartElement("w", "r", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "t", OpenXmlNamespaces.Word);
         writer.WriteAttributeString("xml", "space", null, "preserve");
         writer.WriteString(RemoveInvalidXmlCharacters(text));
         writer.WriteEndElement();
@@ -159,8 +159,8 @@ public static class DocxSynopsisWriter
 
     private static void WriteField(XmlWriter writer, string instruction)
     {
-        writer.WriteStartElement("w", "fldSimple", WordNamespace);
-        writer.WriteAttributeString("w", "instr", WordNamespace, instruction);
+        writer.WriteStartElement("w", "fldSimple", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "instr", OpenXmlNamespaces.Word, instruction);
         WriteRun(writer, "1");
         writer.WriteEndElement();
     }
@@ -168,11 +168,11 @@ public static class DocxSynopsisWriter
     private static void WriteRow(XmlWriter writer, int columnWidth, bool isHeader, IReadOnlyList<Segment> left, IReadOnlyList<Segment> right,
         int? leftPage, int? rightPage, DocxExportOptions options)
     {
-        writer.WriteStartElement("w", "tr", WordNamespace);
-        writer.WriteStartElement("w", "trPr", WordNamespace);
+        writer.WriteStartElement("w", "tr", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "trPr", OpenXmlNamespaces.Word);
         if (isHeader)
         {
-            writer.WriteStartElement("w", "tblHeader", WordNamespace);
+            writer.WriteStartElement("w", "tblHeader", OpenXmlNamespaces.Word);
             writer.WriteEndElement();
         }
 
@@ -185,18 +185,18 @@ public static class DocxSynopsisWriter
 
     private static void WriteCell(XmlWriter writer, int columnWidth, bool isHeader, IReadOnlyList<Segment> segments, int? page, DocxExportOptions options)
     {
-        writer.WriteStartElement("w", "tc", WordNamespace);
-        writer.WriteStartElement("w", "tcPr", WordNamespace);
-        writer.WriteStartElement("w", "tcW", WordNamespace);
-        writer.WriteAttributeString("w", "w", WordNamespace, columnWidth.ToString(CultureInfo.InvariantCulture));
-        writer.WriteAttributeString("w", "type", WordNamespace, "dxa");
+        writer.WriteStartElement("w", "tc", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "tcPr", OpenXmlNamespaces.Word);
+        writer.WriteStartElement("w", "tcW", OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", "w", OpenXmlNamespaces.Word, columnWidth.ToString(CultureInfo.InvariantCulture));
+        writer.WriteAttributeString("w", "type", OpenXmlNamespaces.Word, "dxa");
         writer.WriteEndElement();
         if (isHeader)
         {
-            writer.WriteStartElement("w", "shd", WordNamespace);
-            writer.WriteAttributeString("w", "val", WordNamespace, "clear");
-            writer.WriteAttributeString("w", "color", WordNamespace, "auto");
-            writer.WriteAttributeString("w", "fill", WordNamespace, HeaderShading);
+            writer.WriteStartElement("w", "shd", OpenXmlNamespaces.Word);
+            writer.WriteAttributeString("w", "val", OpenXmlNamespaces.Word, "clear");
+            writer.WriteAttributeString("w", "color", OpenXmlNamespaces.Word, "auto");
+            writer.WriteAttributeString("w", "fill", OpenXmlNamespaces.Word, HeaderShading);
             writer.WriteEndElement();
         }
 
@@ -232,29 +232,29 @@ public static class DocxSynopsisWriter
 
     private static void WriteParagraph(XmlWriter writer, IEnumerable<Segment> segments, string? style)
     {
-        writer.WriteStartElement("w", "p", WordNamespace);
+        writer.WriteStartElement("w", "p", OpenXmlNamespaces.Word);
         if (style != null)
         {
-            writer.WriteStartElement("w", "pPr", WordNamespace);
+            writer.WriteStartElement("w", "pPr", OpenXmlNamespaces.Word);
             WriteValueElement(writer, "pStyle", style);
             writer.WriteEndElement();
         }
 
         foreach (var segment in segments)
         {
-            writer.WriteStartElement("w", "r", WordNamespace);
+            writer.WriteStartElement("w", "r", OpenXmlNamespaces.Word);
             if (segment.Kind is SegmentKind.Deleted or SegmentKind.Inserted)
             {
-                writer.WriteStartElement("w", "rPr", WordNamespace);
+                writer.WriteStartElement("w", "rPr", OpenXmlNamespaces.Word);
                 if (segment.Kind == SegmentKind.Deleted)
                 {
-                    writer.WriteStartElement("w", "strike", WordNamespace);
+                    writer.WriteStartElement("w", "strike", OpenXmlNamespaces.Word);
                     writer.WriteEndElement();
                     WriteValueElement(writer, "color", DeletedColor);
                 }
                 else
                 {
-                    writer.WriteStartElement("w", "b", WordNamespace);
+                    writer.WriteStartElement("w", "b", OpenXmlNamespaces.Word);
                     writer.WriteEndElement();
                     WriteValueElement(writer, "color", InsertedColor);
                     WriteValueElement(writer, "u", "single");
@@ -263,7 +263,7 @@ public static class DocxSynopsisWriter
                 writer.WriteEndElement();
             }
 
-            writer.WriteStartElement("w", "t", WordNamespace);
+            writer.WriteStartElement("w", "t", OpenXmlNamespaces.Word);
             writer.WriteAttributeString("xml", "space", null, "preserve");
             writer.WriteString(RemoveInvalidXmlCharacters(segment.Text));
             writer.WriteEndElement();
@@ -275,8 +275,8 @@ public static class DocxSynopsisWriter
 
     private static void WriteValueElement(XmlWriter writer, string name, string value, string attribute = "val")
     {
-        writer.WriteStartElement("w", name, WordNamespace);
-        writer.WriteAttributeString("w", attribute, WordNamespace, value);
+        writer.WriteStartElement("w", name, OpenXmlNamespaces.Word);
+        writer.WriteAttributeString("w", attribute, OpenXmlNamespaces.Word, value);
         writer.WriteEndElement();
     }
 

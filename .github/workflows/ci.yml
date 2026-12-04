@@ -42,5 +42,9 @@ jobs:
         run: dotnet test --project Synopio.Engine.Tests --no-build -c Release
 
       - name: Check third-party licenses
-        shell: pwsh
-        run: ./scripts/ThirdPartyLicenses.ps1
+        uses: TripleT3005/TripleT3005/actions/third-party-licenses@main
+        with:
+          ecosystem: nuget
+          manifest-path: Synopio/Synopio.csproj
+          platforms: win-x64
+          license-dir: licenses

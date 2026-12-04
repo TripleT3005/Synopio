@@ -48,9 +48,6 @@ jobs:
       - name: Check dependency updates in changelog
         if: steps.version.outputs.exists == 'false'
         uses: TripleT3005/TripleT3005/actions/dependency-updates@main
-        env:
-          # Lets the Linux runner restore the WPF project to find the shipped packages.
-          EnableWindowsTargeting: "true"
         with:
           version: ${{ steps.version.outputs.version }}
           ecosystem: nuget
@@ -101,39 +98,25 @@ jobs:
           cd dist
           7z a -tzip -bso0 "$name.zip" "$name"
 
-      - name: Build installer
+      - name: Read project links
+        id: links
         shell: pwsh
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          function Find-Compiler {
-            @(
-              (Join-Path $env:ProgramFiles "Inno Setup 7\ISCC.exe"),
-              (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe")
-            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-          }
-          $compiler = Find-Compiler
-          if (-not $compiler) {
-            choco install innosetup --no-progress -y
-            $compiler = Find-Compiler
-          }
           $urls = (dotnet msbuild Synopio/Synopio.csproj -getProperty:RepositoryUrl -getProperty:PackageProjectUrl | ConvertFrom-Json).Properties
-          & $compiler /Qp "/DAppVersion=$env:VERSION" "/DAppUrl=$($urls.PackageProjectUrl)" "/DRepositoryUrl=$($urls.RepositoryUrl)" installer\Synopio.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "repository=$($urls.RepositoryUrl)" >> $env:GITHUB_OUTPUT
+          "website=$($urls.PackageProjectUrl)" >> $env:GITHUB_OUTPUT
 
-      - name: Check file versions
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          $files = @("publish\Synopio.exe", "dist\Synopio-$env:VERSION-windows-x64-setup.exe")
-          foreach ($file in $files) {
-            $product = (Get-Item $file).VersionInfo.ProductVersion.Split('+')[0].Trim()
-            if ($product -ne $env:VERSION) {
-              Write-Output "::error::$file has the product version '$product', expected $env:VERSION"
-              exit 1
-            }
-          }
+      - name: Build installer
+        uses: TripleT3005/TripleT3005/actions/inno-setup@main
+        with:
+          script: installer/Synopio.iss
+          version: ${{ needs.version.outputs.version }}
+          defines: |
+            AppUrl=${{ steps.links.outputs.website }}
+            RepositoryUrl=${{ steps.links.outputs.repository }}
+          check-files: |
+            dist/Synopio-${{ needs.version.outputs.version }}-windows-x64-setup.exe
+            publish/Synopio.exe
 
       - uses: actions/upload-artifact@v7
         with:

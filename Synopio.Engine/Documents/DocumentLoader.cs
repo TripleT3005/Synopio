@@ -25,7 +25,15 @@ public static class DocumentLoader
 
         var bytes = File.ReadAllBytes(path);
         using var stream = new MemoryStream(bytes, writable: false);
-        return reader.Read(stream, Path.GetFileName(path), ComputeSha256(bytes));
+        try
+        {
+            return reader.Read(stream, Path.GetFileName(path), ComputeSha256(bytes));
+        }
+        catch (Exception exception) when (exception is not (OperationCanceledException or OutOfMemoryException))
+        {
+            // The readers parse untrusted files and their libraries throw many unrelated exception types.
+            throw new DocumentReadException(exception.Message, exception);
+        }
     }
 
     public static string ComputeSha256(string path) => ComputeSha256(File.ReadAllBytes(path));

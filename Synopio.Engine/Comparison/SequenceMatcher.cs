@@ -3,8 +3,10 @@ namespace Synopio.Engine.Comparison;
 internal static class SequenceMatcher
 {
     // Constants
-    // Bounds memory and time for regions without unique anchors; larger regions stay unmatched.
+    // Bounds the table for regions without unique anchors; larger regions use the Myers search.
     private const long MaximumTableSize = 2_500_000;
+    // Bounds the Myers search to O((n + m) · d) time and O(d²) memory; regions with more differences stay unmatched.
+    private const int MaximumDifferences = 1_500;
     private const int MaximumEqualityToDissolve = 2;
     private const int CleanupPasses = 4;
     private const int MaximumSmallRun = 6;
@@ -71,6 +73,10 @@ internal static class SequenceMatcher
         if ((long)(leftEnd - leftStart) * (rightEnd - rightStart) <= MaximumTableSize)
         {
             MatchByTable(left, right, leftStart, leftEnd, rightStart, rightEnd, pairs);
+        }
+        else
+        {
+            MatchByShortestEditScript(left, right, leftStart, leftEnd, rightStart, rightEnd, pairs);
         }
     }
 
@@ -185,6 +191,68 @@ internal static class SequenceMatcher
         }
     }
 
+    private static void MatchByShortestEditScript(int[] left, int[] right, int leftStart, int leftEnd, int rightStart, int rightEnd, List<(int, int)> pairs)
+    {
+        var leftLength = leftEnd - leftStart;
+        var rightLength = rightEnd - rightStart;
+        var offset = leftLength + rightLength + 1;
+        var furthest = new int[(2 * offset) + 1];
+        var history = new List<int[]>();
+
+        for (var differences = 0; differences <= Math.Min(leftLength + rightLength, MaximumDifferences); differences++)
+        {
+            history.Add(furthest[(offset - differences)..(offset + differences + 1)]);
+
+            for (var diagonal = -differences; diagonal <= differences; diagonal += 2)
+            {
+                var x = StartsBelow(furthest, offset, diagonal, differences)
+                    ? furthest[offset + diagonal + 1]
+                    : furthest[offset + diagonal - 1] + 1;
+                var y = x - diagonal;
+                while (x < leftLength && y < rightLength && left[leftStart + x] == right[rightStart + y])
+                {
+                    x++;
+                    y++;
+                }
+
+                furthest[offset + diagonal] = x;
+                if (x >= leftLength && y >= rightLength)
+                {
+                    AddEditScriptPairs(history, leftLength, rightLength, leftStart, rightStart, pairs);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void AddEditScriptPairs(List<int[]> history, int x, int y, int leftStart, int rightStart, List<(int, int)> pairs)
+    {
+        for (var differences = history.Count - 1; differences > 0; differences--)
+        {
+            var before = history[differences];
+            var diagonal = x - y;
+            var previousDiagonal = StartsBelow(before, differences, diagonal, differences) ? diagonal + 1 : diagonal - 1;
+            var previousX = before[differences + previousDiagonal];
+            var previousY = previousX - previousDiagonal;
+
+            while (x > previousX && y > previousY)
+            {
+                pairs.Add((leftStart + --x, rightStart + --y));
+            }
+
+            x = previousX;
+            y = previousY;
+        }
+
+        while (x > 0 && y > 0)
+        {
+            pairs.Add((leftStart + --x, rightStart + --y));
+        }
+    }
+
+    private static bool StartsBelow(int[] furthest, int center, int diagonal, int differences) =>
+        diagonal == -differences || (diagonal != differences && furthest[center + diagonal - 1] < furthest[center + diagonal + 1]);
+
     private static void AlignToBoundaries(List<(int Left, int Right)> pairs, int[] left, int[] right, int[] leftGroups, int[] rightGroups)
     {
         for (var index = 0; index <= pairs.Count; index++)
@@ -196,12 +264,58 @@ internal static class SequenceMatcher
 
             if (leftEnd > leftStart && rightEnd == rightStart)
             {
-                ShiftBlock(pairs, index, leftStart, leftEnd, left, leftGroups, isLeft: true);
+                var (gapIndex, start, end) = MergeWithPreviousGaps(pairs, index, leftStart, leftEnd, left, isLeft: true);
+                ShiftBlock(pairs, gapIndex, start, end, left, leftGroups, isLeft: true);
             }
             else if (rightEnd > rightStart && leftEnd == leftStart)
             {
-                ShiftBlock(pairs, index, rightStart, rightEnd, right, rightGroups, isLeft: false);
+                var (gapIndex, start, end) = MergeWithPreviousGaps(pairs, index, rightStart, rightEnd, right, isLeft: false);
+                ShiftBlock(pairs, gapIndex, start, end, right, rightGroups, isLeft: false);
             }
+        }
+    }
+
+    // An equal-cost alignment can split one deleted or inserted block around a short match of a repeated word;
+    // moving the match behind the block joins both parts so the block can be aligned as a whole.
+    private static (int GapIndex, int Start, int End) MergeWithPreviousGaps(List<(int Left, int Right)> pairs, int gapIndex, int start, int end, int[] keys, bool isLeft)
+    {
+        int Side((int Left, int Right) pair) => isLeft ? pair.Left : pair.Right;
+        int Other((int Left, int Right) pair) => isLeft ? pair.Right : pair.Left;
+
+        while (true)
+        {
+            var runLength = 0;
+            while (runLength < MaximumSmallRun
+                && gapIndex - runLength - 1 >= 0
+                && Side(pairs[gapIndex - runLength - 1]) == start - runLength - 1
+                && (runLength == 0 || Other(pairs[gapIndex - runLength - 1]) == Other(pairs[gapIndex - runLength]) - 1))
+            {
+                runLength++;
+            }
+
+            var runStart = gapIndex - runLength;
+            if (runLength == 0 || runLength > end - start)
+            {
+                return (gapIndex, start, end);
+            }
+
+            var previousSide = runStart == 0 ? -1 : Side(pairs[runStart - 1]);
+            var previousOther = runStart == 0 ? -1 : Other(pairs[runStart - 1]);
+            var isSameSideGap = Side(pairs[runStart]) - previousSide > 1 && Other(pairs[runStart]) - previousOther == 1;
+            if (!isSameSideGap || !Enumerable.Range(0, runLength).All(offset => keys[start - runLength + offset] == keys[end - runLength + offset]))
+            {
+                return (gapIndex, start, end);
+            }
+
+            for (var offset = 0; offset < runLength; offset++)
+            {
+                var pair = pairs[runStart + offset];
+                pairs[runStart + offset] = isLeft ? (end - runLength + offset, pair.Right) : (pair.Left, end - runLength + offset);
+            }
+
+            gapIndex = runStart;
+            start = previousSide + 1;
+            end -= runLength;
         }
     }
 

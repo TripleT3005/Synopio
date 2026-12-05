@@ -16,6 +16,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Unexpected errors no longer close Synopio without a word. An error message is shown and the window stays open, so manual text corrections are not lost. A failed comparison is reported in the status bar.
 - Copying rows while another program blocks the clipboard shows an error message instead of closing Synopio.
 - Correcting text in the tab of the old or new version no longer jumps back to the synopsis after a short pause. Synopio switches to the synopsis only after a document or project was loaded.
+- After several quick changes to the page range or text options, a document is only shown as ready, and compared, once its newest preparation is finished, instead of once the first one ends.
 
 ### Deutsch
 
@@ -27,6 +28,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Unerwartete Fehler beenden Synopio nicht mehr kommentarlos. Es erscheint eine Fehlermeldung und das Fenster bleibt offen, sodass Textkorrekturen erhalten bleiben. Ein fehlgeschlagener Vergleich wird in der Statusleiste gemeldet.
 - Kopieren von Zeilen, während ein anderes Programm die Zwischenablage blockiert, zeigt eine Fehlermeldung, statt Synopio zu beenden.
 - Beim Korrigieren im Text-Tab der alten oder neuen Fassung springt Synopio nach einer kurzen Pause nicht mehr zur Synopse zurück. Zur Synopse wechselt Synopio nur noch, nachdem ein Dokument oder Projekt geladen wurde.
+- Nach mehreren schnellen Änderungen am Seitenbereich oder an den Textoptionen gilt ein Dokument erst als fertig und wird verglichen, wenn seine neueste Aufbereitung abgeschlossen ist, nicht schon, wenn die erste endet.
 
 ## [0.1.5] - 2026-12-05
 

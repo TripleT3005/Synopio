@@ -125,7 +125,7 @@ The folder [`testdata`](testdata) contains fictional test documents in all suppo
 
 The icons in [`assets/icons`](assets/icons) (ICO and PNG in all common sizes) are generated from `icon.svg` with [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), which needs Node.js and Edge or Chrome: `node render-icons.mjs assets/icons`.
 
-[LANGUAGES.md](LANGUAGES.md) is generated from the headers of the language files. After changing them, run `$env:UPDATE_LANGUAGES = 1; dotnet test --project Synopio.Engine.Tests`; the tests fail if it is out of date.
+The CI checks the language files with the shared [`languages` action](https://github.com/TripleT3005/TripleT3005/tree/main/actions#languages): headers, codes, keys and placeholders. The table in [LANGUAGES.md](LANGUAGES.md) is generated from the file headers, and the CI fails if it is out of date. To update it, run [`languages.py`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/languages.py) (Python 3, standard library only): `python languages.py --name-column "Name in the language list" --repository https://github.com/TripleT3005/Synopio --write`.
 
 <!-- /web:skip -->
 
@@ -255,7 +255,7 @@ Der Ordner [`testdata`](testdata) enthält erfundene Testdokumente in allen unte
 
 Die Icons in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) werden mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs) aus `icon.svg` erzeugt; das Skript braucht Node.js und Edge oder Chrome: `node render-icons.mjs assets/icons`.
 
-[LANGUAGES.md](LANGUAGES.md) wird aus den Köpfen der Sprachdateien erzeugt. Nach Änderungen daran `$env:UPDATE_LANGUAGES = 1; dotnet test --project Synopio.Engine.Tests` ausführen; die Tests schlagen fehl, wenn sie veraltet ist.
+Die CI prüft die Sprachdateien mit der gemeinsamen [Action `languages`](https://github.com/TripleT3005/TripleT3005/tree/main/actions#languages-1): Köpfe, Codes, Schlüssel und Platzhalter. Die Tabelle in [LANGUAGES.md](LANGUAGES.md) wird aus den Dateiköpfen erzeugt, und die CI schlägt fehl, wenn sie veraltet ist. Zum Aktualisieren [`languages.py`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/languages.py) ausführen (Python 3, nur Standardbibliothek): `python languages.py --name-column "Name in the language list" --repository https://github.com/TripleT3005/Synopio --write`.
 
 <!-- /web:skip -->
 

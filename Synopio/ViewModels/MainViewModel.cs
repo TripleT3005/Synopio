@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -80,7 +79,7 @@ public sealed class MainViewModel : ObservableObject
 
     public DocumentSlotViewModel Right { get; }
 
-    public ObservableCollection<SynopsisRowViewModel> Rows { get; } = [];
+    public ObservableRangeCollection<SynopsisRowViewModel> Rows { get; } = [];
 
     public ICollectionView RowsView { get; }
 
@@ -295,12 +294,7 @@ public sealed class MainViewModel : ObservableObject
             var synopsis = await Task.Run(() => SynopsisBuilder.Compare(left, right, options));
 
             _synopsis = synopsis;
-            Rows.Clear();
-            var number = 1;
-            foreach (var row in synopsis.Rows)
-            {
-                Rows.Add(new SynopsisRowViewModel(row, number++));
-            }
+            Rows.ReplaceAll(synopsis.Rows.Select((row, index) => new SynopsisRowViewModel(row, index + 1)));
 
             SelectedRow = null;
             if (_showSynopsisAfterCompare)

@@ -10,11 +10,15 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 #### Fixed
 - Damaged or password-protected files (for example an encrypted PDF or a Word file with broken content) no longer close Synopio; an error message is shown instead.
+- Unexpected errors no longer close Synopio without a word. An error message is shown and the window stays open, so manual text corrections are not lost. A failed comparison is reported in the status bar.
+- Copying rows while another program blocks the clipboard shows an error message instead of closing Synopio.
 
 ### Deutsch
 
 #### Behoben
 - Beschädigte oder passwortgeschützte Dateien (zum Beispiel ein verschlüsseltes PDF oder eine Word-Datei mit fehlerhaftem Inhalt) beenden Synopio nicht mehr; stattdessen erscheint eine Fehlermeldung.
+- Unerwartete Fehler beenden Synopio nicht mehr kommentarlos. Es erscheint eine Fehlermeldung und das Fenster bleibt offen, sodass Textkorrekturen erhalten bleiben. Ein fehlgeschlagener Vergleich wird in der Statusleiste gemeldet.
+- Kopieren von Zeilen, während ein anderes Programm die Zwischenablage blockiert, zeigt eine Fehlermeldung, statt Synopio zu beenden.
 
 ## [0.1.5] - 2026-12-05
 

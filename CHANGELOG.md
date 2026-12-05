@@ -8,6 +8,9 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ### English
 
+#### Changed
+- Opening a project is faster: each document is read and prepared only once, and the window no longer freezes while Synopio checks whether a document has changed since the project was saved.
+
 #### Fixed
 - Damaged or password-protected files (for example an encrypted PDF or a Word file with broken content) no longer close Synopio; an error message is shown instead.
 - Unexpected errors no longer close Synopio without a word. An error message is shown and the window stays open, so manual text corrections are not lost. A failed comparison is reported in the status bar.
@@ -15,6 +18,9 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Correcting text in the tab of the old or new version no longer jumps back to the synopsis after a short pause. Synopio switches to the synopsis only after a document or project was loaded.
 
 ### Deutsch
+
+#### Geändert
+- Projekte öffnen sich schneller: Jedes Dokument wird nur noch einmal gelesen und aufbereitet, und das Fenster friert nicht mehr ein, während Synopio prüft, ob sich ein Dokument seit dem Speichern des Projekts geändert hat.
 
 #### Behoben
 - Beschädigte oder passwortgeschützte Dateien (zum Beispiel ein verschlüsseltes PDF oder eine Word-Datei mit fehlerhaftem Inhalt) beenden Synopio nicht mehr; stattdessen erscheint eine Fehlermeldung.

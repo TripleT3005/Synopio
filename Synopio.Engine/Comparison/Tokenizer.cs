@@ -31,7 +31,7 @@ internal static partial class Tokenizer
     internal static string CreateKey(string text, ComparisonOptions options)
     {
         var builder = new StringBuilder(text.Length);
-        foreach (var character in text.Normalize(NormalizationForm.FormKC))
+        foreach (var character in UnicodeText.WithoutLoneSurrogates(text).Normalize(NormalizationForm.FormKC))
         {
             var mapped = character switch
             {

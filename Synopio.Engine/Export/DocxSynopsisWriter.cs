@@ -4,6 +4,7 @@ using System.Text;
 using System.Xml;
 using Synopio.Engine.Comparison;
 using Synopio.Engine.Documents;
+using Synopio.Engine.Text;
 
 namespace Synopio.Engine.Export;
 
@@ -280,26 +281,8 @@ public static class DocxSynopsisWriter
         writer.WriteEndElement();
     }
 
-    // Surrogates are only valid in pairs; a lone one would make XmlWriter throw.
-    private static string RemoveInvalidXmlCharacters(string text)
-    {
-        var builder = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var character = text[index];
-            if (char.IsHighSurrogate(character) && index + 1 < text.Length && char.IsLowSurrogate(text[index + 1]))
-            {
-                builder.Append(character).Append(text[index + 1]);
-                index++;
-            }
-            else if (XmlConvert.IsXmlChar(character))
-            {
-                builder.Append(character);
-            }
-        }
-
-        return builder.ToString();
-    }
+    private static string RemoveInvalidXmlCharacters(string text) =>
+        string.Concat(UnicodeText.WithoutLoneSurrogates(text).Where(character => XmlConvert.IsXmlChar(character) || char.IsSurrogate(character)));
 
     private static void WriteEntry(ZipArchive archive, string name, string content)
     {

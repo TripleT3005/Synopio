@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Synopio.Engine.Text;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
 
@@ -135,6 +136,6 @@ public sealed class PdfDocumentReader : IDocumentReader
             whitespace = null;
         }
 
-        return builder.ToString().Normalize(NormalizationForm.FormC);
+        return UnicodeText.WithoutLoneSurrogates(builder.ToString()).Normalize(NormalizationForm.FormC);
     }
 }

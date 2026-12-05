@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Synopio.Engine.IO;
 
 namespace Synopio.Services;
 
@@ -27,7 +28,7 @@ public sealed class SettingsService
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            File.WriteAllText(_path, JsonSerializer.Serialize(settings, JsonOptions));
+            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(settings, JsonOptions));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

@@ -8,6 +8,7 @@ using Synopio.Core;
 using Synopio.Engine.Comparison;
 using Synopio.Engine.Documents;
 using Synopio.Engine.Export;
+using Synopio.Engine.IO;
 using Synopio.Engine.Projects;
 using Synopio.Localization;
 using Synopio.Services;
@@ -360,18 +361,17 @@ public sealed class MainViewModel : ObservableObject
 
         try
         {
-            using (var stream = File.Create(path))
+            var synopsis = _synopsis;
+            var options = new DocxExportOptions
             {
-                DocxSynopsisWriter.Write(stream, _synopsis, new DocxExportOptions
-                {
-                    Title = Localizer.Instance["export.title"],
-                    LeftHeading = Left.FileName,
-                    RightHeading = Right.FileName,
-                    PageLabel = Localizer.Instance["export.pageLabel"],
-                    OnlyChangedRows = OnlyChanges,
-                    FooterText = $"{Localizer.Instance.Format("export.createdWith", AboutViewModel.Version)} · {AboutViewModel.WebsiteDisplay}",
-                });
-            }
+                Title = Localizer.Instance["export.title"],
+                LeftHeading = Left.FileName,
+                RightHeading = Right.FileName,
+                PageLabel = Localizer.Instance["export.pageLabel"],
+                OnlyChangedRows = OnlyChanges,
+                FooterText = $"{Localizer.Instance.Format("export.createdWith", AboutViewModel.Version)} · {AboutViewModel.WebsiteDisplay}",
+            };
+            AtomicFile.Write(path, stream => DocxSynopsisWriter.Write(stream, synopsis, options));
 
             Status = Localizer.Instance.Format("status.exported", Path.GetFileName(path));
             if (_dialogs.Confirm(Localizer.Instance["confirm.openExport"]))

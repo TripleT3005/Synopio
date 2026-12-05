@@ -58,7 +58,7 @@ public sealed class MainViewModel : ObservableObject
         RegenerateLeftCommand = new AsyncRelayCommand(() => RegenerateAsync(Left), () => Left.HasDocument && !Left.IsBusy);
         RegenerateRightCommand = new AsyncRelayCommand(() => RegenerateAsync(Right), () => Right.HasDocument && !Right.IsBusy);
         ExportDocxCommand = new RelayCommand(_ => ExportDocx(), _ => _synopsis != null);
-        OpenProjectCommand = new AsyncRelayCommand(OpenProjectAsync);
+        OpenProjectCommand = new AsyncRelayCommand(OpenProjectAsync, () => !Left.IsBusy && !Right.IsBusy);
         SaveProjectCommand = new RelayCommand(_ => SaveProject(), _ => Left.HasDocument || Right.HasDocument);
         NextChangeCommand = new RelayCommand(_ => MoveToChange(1), _ => _synopsis != null);
         PreviousChangeCommand = new RelayCommand(_ => MoveToChange(-1), _ => _synopsis != null);
@@ -193,6 +193,12 @@ public sealed class MainViewModel : ObservableObject
     public async Task LoadDocumentAsync(DocumentSlotViewModel slot, string path)
     {
         ArgumentNullException.ThrowIfNull(slot);
+
+        // A drop does not go through the disabled open command, and the read that finishes last would win.
+        if (slot.IsBusy)
+        {
+            return;
+        }
 
         if (!DocumentLoader.SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase))
         {
@@ -420,6 +426,13 @@ public sealed class MainViewModel : ObservableObject
 
     public async Task LoadProjectAsync(string path)
     {
+        if (Left.IsBusy || Right.IsBusy)
+        {
+            return;
+        }
+
+        Left.BeginBusy();
+        Right.BeginBusy();
         try
         {
             var project = ProjectSerializer.Load(path);
@@ -461,6 +474,11 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or System.Text.Json.JsonException or DocumentReadException)
         {
             _dialogs.ShowError(Localizer.Instance.Format("error.loadFailed", Path.GetFileName(path), exception.Message));
+        }
+        finally
+        {
+            Left.EndBusy();
+            Right.EndBusy();
         }
     }
 

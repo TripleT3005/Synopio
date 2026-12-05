@@ -10,5 +10,6 @@
   </Folder>
   <Project Path="Synopio.Engine.Tests/Synopio.Engine.Tests.csproj" />
   <Project Path="Synopio.Engine/Synopio.Engine.csproj" />
+  <Project Path="Synopio.Tests/Synopio.Tests.csproj" />
   <Project Path="Synopio/Synopio.csproj" />
 </Solution>

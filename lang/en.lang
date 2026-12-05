@@ -61,6 +61,7 @@ status.noPreviousChange = No previous change.
 status.exported = Saved {0}.
 status.projectSaved = Project {0} saved.
 status.projectLoaded = Project {0} loaded.
+status.compareFailed = The comparison failed: {0}
 
 confirm.discardEdits = The text was edited manually. Discard the changes?
 confirm.openExport = The synopsis was saved. Open it now?
@@ -70,6 +71,8 @@ error.unsupportedFile = The file type of {0} is not supported. Supported are PDF
 error.loadFailed = {0} could not be loaded: {1}
 error.saveFailed = The file could not be saved: {0}
 error.projectFileMissing = The file {0} was not found.
+error.clipboard = The rows could not be copied to the clipboard: {0}
+error.unexpected = An unexpected error occurred: {0}
 
 filter.documents = Documents
 filter.all = All files

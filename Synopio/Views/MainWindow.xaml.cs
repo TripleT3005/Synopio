@@ -1,8 +1,10 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Synopio.Localization;
 using Synopio.Services;
 using Synopio.ViewModels;
 
@@ -13,12 +15,14 @@ public partial class MainWindow : Window
     // Fields
     private readonly MainViewModel _viewModel;
     private readonly WindowPlacementService _placementService;
+    private readonly IDialogService _dialogs;
 
     // Constructor
-    public MainWindow(MainViewModel viewModel, WindowPlacementService placementService)
+    public MainWindow(MainViewModel viewModel, WindowPlacementService placementService, IDialogService dialogs)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _placementService = placementService ?? throw new ArgumentNullException(nameof(placementService));
+        _dialogs = dialogs ?? throw new ArgumentNullException(nameof(dialogs));
         DataContext = viewModel;
         InitializeComponent();
     }
@@ -73,9 +77,19 @@ public partial class MainWindow : Window
             text.AppendLine(row.PlainText);
         }
 
-        if (text.Length > 0)
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        try
         {
             Clipboard.SetText(text.ToString());
+        }
+        catch (ExternalException exception)
+        {
+            // Another program can hold the clipboard open longer than WPF keeps retrying.
+            _dialogs.ShowError(Localizer.Instance.Format("error.clipboard", exception.Message));
         }
     }
 }

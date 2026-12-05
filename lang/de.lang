@@ -61,6 +61,7 @@ status.noPreviousChange = Keine vorherige Änderung.
 status.exported = {0} gespeichert.
 status.projectSaved = Projekt {0} gespeichert.
 status.projectLoaded = Projekt {0} geladen.
+status.compareFailed = Der Vergleich ist fehlgeschlagen: {0}
 
 confirm.discardEdits = Der Text wurde von Hand bearbeitet. Änderungen verwerfen?
 confirm.openExport = Die Synopse wurde gespeichert. Jetzt öffnen?
@@ -70,6 +71,8 @@ error.unsupportedFile = Der Dateityp von {0} wird nicht unterstützt. Unterstüt
 error.loadFailed = {0} konnte nicht geladen werden: {1}
 error.saveFailed = Die Datei konnte nicht gespeichert werden: {0}
 error.projectFileMissing = Die Datei {0} wurde nicht gefunden.
+error.clipboard = Die Zeilen konnten nicht in die Zwischenablage kopiert werden: {0}
+error.unexpected = Ein unerwarteter Fehler ist aufgetreten: {0}
 
 filter.documents = Dokumente
 filter.all = Alle Dateien

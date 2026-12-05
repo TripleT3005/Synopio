@@ -305,6 +305,11 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(Statistics));
             Status = Localizer.Instance.Format("status.compared", stopwatch.Elapsed.TotalSeconds);
         }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // Comparisons run automatically after every edit, so a status message is less disruptive than a dialog.
+            Status = Localizer.Instance.Format("status.compareFailed", exception.Message);
+        }
         finally
         {
             IsComparing = false;

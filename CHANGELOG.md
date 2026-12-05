@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- Damaged or password-protected files (for example an encrypted PDF or a Word file with broken content) no longer close Synopio; an error message is shown instead.
+
+### Deutsch
+
+#### Behoben
+- Beschädigte oder passwortgeschützte Dateien (zum Beispiel ein verschlüsseltes PDF oder eine Word-Datei mit fehlerhaftem Inhalt) beenden Synopio nicht mehr; stattdessen erscheint eine Fehlermeldung.
+
 ## [0.1.5] - 2026-12-05
 
 ### English

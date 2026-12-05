@@ -30,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _ignorePunctuation;
     private bool _isComparing;
     private bool _comparePending;
+    private bool _showSynopsisAfterCompare;
     private readonly DispatcherTimer _compareTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private int _selectedTabIndex;
     private IReadOnlyList<LanguageOption> _languages;
@@ -213,6 +214,7 @@ public sealed class MainViewModel : ObservableObject
                 await partner.RegenerateTextAsync();
             }
 
+            _showSynopsisAfterCompare = true;
             Status = Localizer.Instance.Format("status.loaded", slot.FileName, slot.Source?.PageCount ?? 0);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or DocumentReadException)
@@ -301,7 +303,13 @@ public sealed class MainViewModel : ObservableObject
             }
 
             SelectedRow = null;
-            SelectedTabIndex = 0;
+            if (_showSynopsisAfterCompare)
+            {
+                // Only a newly loaded document switches to the synopsis; edits in a text tab keep that tab open.
+                _showSynopsisAfterCompare = false;
+                SelectedTabIndex = 0;
+            }
+
             OnPropertyChanged(nameof(Statistics));
             Status = Localizer.Instance.Format("status.compared", stopwatch.Elapsed.TotalSeconds);
         }
@@ -451,6 +459,7 @@ public sealed class MainViewModel : ObservableObject
                 await slot.RegenerateTextAsync();
             }
 
+            _showSynopsisAfterCompare = true;
             Status = Localizer.Instance.Format("status.projectLoaded", Path.GetFileName(path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or InvalidDataException or System.Text.Json.JsonException or DocumentReadException)

@@ -66,7 +66,7 @@ jobs:
     needs: version
     if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -98,15 +98,21 @@ jobs:
           output: THIRD-PARTY-LICENSES.txt
 
       - name: Package
-        shell: bash
-        run: |
-          name="Synopio-${{ needs.version.outputs.version }}-windows-x64"
-          mkdir -p "dist/$name"
-          cp publish/Synopio.exe "dist/$name/"
-          cp -R publish/lang "dist/$name/lang"
-          cp LICENSE THIRD-PARTY-LICENSES.txt README.md "dist/$name/"
-          cd dist
-          7z a -tzip -bso0 "$name.zip" "$name"
+        uses: TripleT3005/TripleT3005/actions/archive@main
+        with:
+          name: Synopio-${{ needs.version.outputs.version }}-windows-x64
+          files: |
+            publish/Synopio.exe
+            publish/lang/*.lang=lang/
+            LICENSE
+            THIRD-PARTY-LICENSES.txt
+            README.md
+          required: |
+            Synopio.exe
+            lang/de.lang
+            LICENSE
+            THIRD-PARTY-LICENSES.txt
+            README.md
 
       - name: Read project properties
         id: project
@@ -129,6 +135,13 @@ jobs:
           check-files: |
             dist/Synopio-${{ needs.version.outputs.version }}-windows-x64-setup.exe
             publish/Synopio.exe
+
+      - name: Test installer
+        uses: TripleT3005/TripleT3005/actions/inno-setup-test@main
+        with:
+          installer: dist/Synopio-${{ needs.version.outputs.version }}-windows-x64-setup.exe
+          tasks: fileassociation,desktopicon
+          all-users: "true"
 
       - uses: actions/upload-artifact@v7
         with:

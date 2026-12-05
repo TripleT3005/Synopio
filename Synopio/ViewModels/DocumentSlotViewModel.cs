@@ -21,6 +21,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
     private bool _removeHeadersAndFooters = true;
     private bool _repairLigatures = true;
     private int _preparationVersion;
+    private int _runningPreparations;
 
     // Constructor
     public DocumentSlotViewModel(string headingKey)
@@ -230,6 +231,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         };
         var reference = Partner?.Source;
 
+        _runningPreparations++;
         IsBusy = true;
         try
         {
@@ -246,7 +248,12 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            // An older preparation that finishes while a newer one runs must not report the slot as ready.
+            _runningPreparations--;
+            if (_runningPreparations == 0)
+            {
+                IsBusy = false;
+            }
         }
     }
 

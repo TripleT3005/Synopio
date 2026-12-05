@@ -106,14 +106,16 @@ Synopio is written in C# with WPF and .NET 10 and only depends on [PdfPig](https
 ```
 dotnet build Synopio.slnx -c Release
 dotnet test --project Synopio.Engine.Tests
+dotnet test --project Synopio.Tests
 dotnet publish Synopio/Synopio.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-The solution consists of three projects:
+The solution consists of four projects:
 
 - `Synopio` – the Windows app (WPF, MVVM)
 - `Synopio.Engine` – reading, preparing and comparing documents and the Word export, without any user interface
 - `Synopio.Engine.Tests` – tests for `Synopio.Engine`, also with the documents in [`testdata`](testdata)
+- `Synopio.Tests` – tests for the view models of the app, without opening a window
 
 The version is set once in [`Directory.Build.props`](Directory.Build.props). A release is created automatically when a new version reaches `main`. Each version needs a section with English and German notes in [CHANGELOG.md](CHANGELOG.md), which becomes the release notes. The release workflow checks the format of the changelog and fails without this section, also in its dry run in pull requests that change the version or the changelog.
 
@@ -236,14 +238,16 @@ Synopio ist in C# mit WPF und .NET 10 geschrieben und hängt nur von [PdfPig](ht
 ```
 dotnet build Synopio.slnx -c Release
 dotnet test --project Synopio.Engine.Tests
+dotnet test --project Synopio.Tests
 dotnet publish Synopio/Synopio.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-Die Projektmappe besteht aus drei Projekten:
+Die Projektmappe besteht aus vier Projekten:
 
 - `Synopio` – die Windows-App (WPF, MVVM)
 - `Synopio.Engine` – Einlesen, Aufbereiten und Vergleichen der Dokumente sowie der Word-Export, ohne Oberfläche
 - `Synopio.Engine.Tests` – Tests für `Synopio.Engine`, auch mit den Dokumenten in [`testdata`](testdata)
+- `Synopio.Tests` – Tests für die ViewModels der App, ohne ein Fenster zu öffnen
 
 Die Version steht einmalig in [`Directory.Build.props`](Directory.Build.props). Ein Release entsteht automatisch, sobald eine neue Version auf `main` landet. Jede Version braucht in [CHANGELOG.md](CHANGELOG.md) einen Abschnitt mit englischen und deutschen Notizen, der zu den Release-Notizen wird. Der Release-Workflow prüft das Format des Changelogs und schlägt ohne diesen Abschnitt fehl, auch in seinem Probelauf in Pull Requests, die die Version oder den Changelog ändern.
 

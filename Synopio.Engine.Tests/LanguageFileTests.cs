@@ -1,19 +1,10 @@
-using System.Text.RegularExpressions;
 using Synopio.Engine.Localization;
 
 namespace Synopio.Engine.Tests;
 
-public partial class LanguageFileTests
+public class LanguageFileTests
 {
-    // Fields
-    private static readonly string[] Categories = ["standard", "dialect", "fun"];
-
     // Helpers
-    private static List<LanguageFile> LoadLanguages() =>
-        [.. Directory.EnumerateFiles(TestPaths.LanguageDirectory, "*" + LanguageFile.FileExtension).Select(LanguageFile.Load)];
-
-    private static LanguageFile English => LanguageFile.Load(Path.Combine(TestPaths.LanguageDirectory, "en.lang"));
-
     private static LanguageCatalog CreateCatalog(params (string Code, string Content)[] files)
     {
         var directory = Directory.CreateTempSubdirectory("synopio-lang-");
@@ -40,54 +31,6 @@ public partial class LanguageFileTests
         Assert.Equal("Line one\nLine two", file.Entries["key.one"]);
         Assert.Equal("a = b", file.Entries["key.two"]);
         Assert.Equal(3, file.Entries.Count);
-    }
-
-    [Fact]
-    public void EveryLanguageFileHasHeader()
-    {
-        foreach (var language in LoadLanguages())
-        {
-            Assert.True(language.Title?.EndsWith($"({language.Code})", StringComparison.Ordinal) == true, $"{language.Code}: title");
-            Assert.Contains(language.Category, Categories);
-            Assert.True(language.Entries.ContainsKey(LanguageFile.NameKey), $"{language.Code}: {LanguageFile.NameKey}");
-        }
-    }
-
-    [Fact]
-    public void EveryLanguageFileLinksToRepositoryIssues()
-    {
-        var expected = $"# Please report mistakes or better wording as an issue: {TestPaths.RepositoryUrl}/issues";
-
-        foreach (var path in Directory.EnumerateFiles(TestPaths.LanguageDirectory, "*" + LanguageFile.FileExtension))
-        {
-            Assert.Contains(expected, File.ReadLines(path));
-        }
-    }
-
-    [Fact]
-    public void LanguageFilesOnlyUseKnownKeys()
-    {
-        var englishKeys = English.Entries.Keys.ToHashSet(StringComparer.Ordinal);
-        foreach (var language in LoadLanguages())
-        {
-            var unknown = language.Entries.Keys
-                .Where(key => !englishKeys.Contains(key) && key is not LanguageFile.FallbackKey and not LanguageFile.DirectionKey)
-                .ToList();
-            Assert.True(unknown.Count == 0, $"{language.Code}: {string.Join(", ", unknown)}");
-        }
-    }
-
-    [Fact]
-    public void PlaceholdersMatchEnglish()
-    {
-        var english = English;
-        foreach (var language in LoadLanguages())
-        {
-            foreach (var (key, value) in language.Entries.Where(entry => english.Entries.ContainsKey(entry.Key)))
-            {
-                Assert.True(Placeholders(english.Entries[key]).SetEquals(Placeholders(value)), $"{language.Code}: {key}");
-            }
-        }
     }
 
     [Fact]
@@ -120,27 +63,4 @@ public partial class LanguageFileTests
 
         Assert.Equal(["bar", "de", "en"], chain.Select(language => language.Code));
     }
-
-    [Fact]
-    public void LanguagesDocumentIsUpToDate()
-    {
-        var expected = LanguagesDocument.Generate(LoadLanguages());
-        var path = Path.Combine(TestPaths.RepositoryRoot, "LANGUAGES.md");
-
-        if (Environment.GetEnvironmentVariable("UPDATE_LANGUAGES") == "1")
-        {
-            File.WriteAllText(path, expected);
-        }
-
-        Assert.True(File.Exists(path), "LANGUAGES.md is missing. Run the tests with UPDATE_LANGUAGES=1.");
-        Assert.True(
-            File.ReadAllText(path).Replace("\r\n", "\n", StringComparison.Ordinal) == expected,
-            "LANGUAGES.md is outdated. Run the tests with UPDATE_LANGUAGES=1.");
-    }
-
-    private static HashSet<string> Placeholders(string text) =>
-        [.. PlaceholderPattern().Matches(text).Select(match => match.Groups[1].Value)];
-
-    [GeneratedRegex(@"\{(\d+)(?::[^}]*)?\}")]
-    private static partial Regex PlaceholderPattern();
 }

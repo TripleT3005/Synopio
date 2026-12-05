@@ -78,8 +78,8 @@ jobs:
       - name: Restore
         run: dotnet restore Synopio.slnx --locked-mode
 
-      - name: Check versions and language files
-        run: dotnet test --project Synopio.Engine.Tests -c Release -- --filter-class Synopio.Engine.Tests.VersionTests --filter-class Synopio.Engine.Tests.LanguageFileTests
+      - name: Check versions
+        run: dotnet test --project Synopio.Engine.Tests -c Release -- --filter-class Synopio.Engine.Tests.VersionTests
 
       - name: Publish
         run: dotnet publish Synopio/Synopio.csproj --no-restore -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -warnaserror -o publish

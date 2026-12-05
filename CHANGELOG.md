@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- Long passages of similar wording, such as fee tables or recurring clauses, are now compared word by word. Before, a passage of roughly 80 similar paragraphs or more without a word that occurs only once was shown as completely changed, even if only a few words differed.
+
+### Deutsch
+
+#### Behoben
+- Lange Passagen mit gleichförmigem Wortlaut, etwa Gebührentabellen oder wiederkehrende Klauseln, werden jetzt Wort für Wort verglichen. Bisher erschien eine Passage ab etwa 80 ähnlichen Absätzen ohne ein Wort, das nur einmal vorkommt, als vollständig geändert, auch wenn sich nur wenige Wörter unterschieden.
+
 ## [0.1.3] – 2026-12-04
 
 ### English

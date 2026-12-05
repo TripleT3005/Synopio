@@ -132,6 +132,24 @@ public class SynopsisBuilderTests
     }
 
     [Fact]
+    public void LongSectionOfSimilarParagraphsIsMatched()
+    {
+        var left = Enumerable.Range(0, 120)
+            .Select(index => $"Die Gebühr für Medien der Gruppe {(index % 5) + 1} beträgt {(index % 3) + 1} Euro je Woche der Leihfrist und wird bei Rückgabe fällig.")
+            .ToList();
+        var right = left.ToList();
+        right[2] = right[2].Replace("bei Rückgabe", "sofort", StringComparison.Ordinal);
+        right[80] = right[80].Replace("je Woche", "pro Tag", StringComparison.Ordinal);
+        right[119] = right[119].Replace("Leihfrist", "Frist", StringComparison.Ordinal);
+        right.RemoveAt(50);
+
+        var synopsis = SynopsisBuilder.Compare(Paragraphs([.. left]), Paragraphs([.. right]), new ComparisonOptions());
+
+        Assert.Equal(4, synopsis.Rows.Count(row => row.HasChanges));
+        Assert.Equal("[-" + left[50] + "-]", Render(Assert.Single(synopsis.Rows, row => row.Kind == RowKind.Deleted).Left));
+    }
+
+    [Fact]
     public void EmptyInputsProduceNoRows()
     {
         var synopsis = SynopsisBuilder.Compare([], [], new ComparisonOptions());

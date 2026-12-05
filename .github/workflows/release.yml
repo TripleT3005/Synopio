@@ -11,6 +11,8 @@ on:
       - global.json
       - "**/*.csproj"
       - assets/icons/**
+      - CHANGELOG.md
+      - "**/packages.lock.json"
   workflow_dispatch:
 
 permissions: {}
@@ -44,6 +46,7 @@ jobs:
         uses: TripleT3005/TripleT3005/actions/release-version@main
         with:
           manifest-path: Directory.Build.props
+          changelog-format: "true"
 
       - uses: actions/setup-dotnet@v6
         if: steps.version.outputs.exists == 'false'

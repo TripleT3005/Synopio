@@ -16,8 +16,6 @@ public partial class VersionTests
     private static string BuildProperty(string name) =>
         XDocument.Load(Path.Combine(TestPaths.RepositoryRoot, "Directory.Build.props")).Descendants(name).Single().Value.Trim();
 
-    private static string Changelog => File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot, "CHANGELOG.md")).Replace("\r\n", "\n", StringComparison.Ordinal);
-
     // Tests
     [Fact]
     public void VersionIsSemantic()
@@ -31,27 +29,6 @@ public partial class VersionTests
         var informational = typeof(SynopsisBuilder).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty;
 
         Assert.Equal(ProjectVersion, informational.Split('+')[0]);
-    }
-
-    [Fact]
-    public void ChangelogStartsWithSectionOfCurrentVersion()
-    {
-        var sections = ReleaseHeadingPattern().Matches(Changelog).Select(match => match.Groups["version"].Value).ToList();
-
-        Assert.NotEmpty(sections);
-        Assert.Equal(ProjectVersion, sections[0]);
-        Assert.Equal(sections.Count, sections.Distinct(StringComparer.Ordinal).Count());
-    }
-
-    [Fact]
-    public void ChangelogSectionOfCurrentVersionIsBilingual()
-    {
-        var heading = ReleaseHeadingPattern().Matches(Changelog).First(match => match.Groups["version"].Value == ProjectVersion);
-        var next = Changelog.IndexOf("\n## [", heading.Index + heading.Length, StringComparison.Ordinal);
-        var section = next < 0 ? Changelog[heading.Index..] : Changelog[heading.Index..next];
-
-        Assert.Contains("\n### English\n", section, StringComparison.Ordinal);
-        Assert.Contains("\n### Deutsch\n", section, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -82,7 +59,4 @@ public partial class VersionTests
 
     [GeneratedRegex(@"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")]
     private static partial Regex SemanticVersionPattern();
-
-    [GeneratedRegex(@"^## \[(?<version>\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?)\] – \d{4}-\d{2}-\d{2}$", RegexOptions.Multiline)]
-    private static partial Regex ReleaseHeadingPattern();
 }

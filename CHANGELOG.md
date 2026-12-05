@@ -6,6 +6,18 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- The installer parameter `/NOICONS` now skips the Start menu entry as described.
+- Uninstalling no longer leaves empty registry keys of the `.synopio` file association behind.
+
+### Deutsch
+
+#### Behoben
+- Der Installer-Parameter `/NOICONS` lässt den Startmenü-Eintrag jetzt wie beschrieben weg.
+- Die Deinstallation lässt keine leeren Registry-Schlüssel der `.synopio`-Dateizuordnung mehr zurück.
+
 ## [0.1.4] – 2026-12-05
 
 ### English

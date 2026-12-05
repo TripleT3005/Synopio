@@ -57,30 +57,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Pin the minimum SDK from global.json
-        id: sdk
-        shell: pwsh
-        run: |
-          $globalJson = Get-Content global.json -Raw | ConvertFrom-Json
-          # latestFeature would pick the newest SDK on the runner instead of the minimum
-          $globalJson.sdk.rollForward = "disable"
-          $globalJson | ConvertTo-Json -Depth 5 | Set-Content global.json -Encoding utf8
-          "version=$($globalJson.sdk.version)" >> $env:GITHUB_OUTPUT
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: ${{ steps.sdk.outputs.version }}
-
-      - name: Check the SDK version
-        shell: pwsh
-        env:
-          MINIMUM_SDK: ${{ steps.sdk.outputs.version }}
-        run: |
-          $version = dotnet --version
-          if ($version -ne $env:MINIMUM_SDK) {
-            Write-Output "::error::Expected SDK $env:MINIMUM_SDK, got $version"
-            exit 1
-          }
+      - name: Use the SDK from global.json
+        uses: TripleT3005/TripleT3005/actions/dotnet-minimum-sdk@main
 
       - name: Restore
         run: dotnet restore Synopio.slnx --locked-mode

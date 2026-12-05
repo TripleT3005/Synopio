@@ -66,6 +66,24 @@ public class ExportAndProjectTests
     }
 
     [Fact]
+    public void DocxExportDropsLoneSurrogatesAndKeepsPairs()
+    {
+        // Built by hand, because the comparison itself rejects lone surrogates when it normalizes text.
+        var synopsis = new Synopsis(
+            [new SynopsisRow([new Segment("Alt \uD83D\uDE00 Ende", SegmentKind.Deleted)], [new Segment("Neu \uD800 \uDC00 \u0001 Ende", SegmentKind.Inserted)],
+                RowKind.Modified, 1, 1)],
+            new SynopsisStatistics(0, 1, 0, 0, 3, 3));
+
+        using var stream = Export(synopsis, ExportOptions());
+        var text = string.Join("\n", new DocxDocumentReader().Read(stream, "synopse.docx", string.Empty).Lines.Select(line => line.Text));
+
+        Assert.Contains("Alt \uD83D\uDE00 Ende", text, StringComparison.Ordinal);
+        Assert.Contains("Neu", text, StringComparison.Ordinal);
+        Assert.DoesNotContain('\uD800', text);
+        Assert.DoesNotContain('\uDC00', text);
+    }
+
+    [Fact]
     public void DocxExportCanBeReadBack()
     {
         using var stream = Export(CreateSynopsis(), ExportOptions());

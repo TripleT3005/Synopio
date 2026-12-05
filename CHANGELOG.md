@@ -17,6 +17,8 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Copying rows while another program blocks the clipboard shows an error message instead of closing Synopio.
 - Correcting text in the tab of the old or new version no longer jumps back to the synopsis after a short pause. Synopio switches to the synopsis only after a document or project was loaded.
 - After several quick changes to the page range or text options, a document is only shown as ready, and compared, once its newest preparation is finished, instead of once the first one ends.
+- Exporting the synopsis, saving a project and saving the settings write into a temporary file first. If writing fails, the previous file stays intact instead of a broken or empty one.
+- Single, unpaired surrogate characters in a text no longer make the Word export fail; they are left out like other characters Word cannot store.
 
 ### Deutsch
 
@@ -29,6 +31,8 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Kopieren von Zeilen, während ein anderes Programm die Zwischenablage blockiert, zeigt eine Fehlermeldung, statt Synopio zu beenden.
 - Beim Korrigieren im Text-Tab der alten oder neuen Fassung springt Synopio nach einer kurzen Pause nicht mehr zur Synopse zurück. Zur Synopse wechselt Synopio nur noch, nachdem ein Dokument oder Projekt geladen wurde.
 - Nach mehreren schnellen Änderungen am Seitenbereich oder an den Textoptionen gilt ein Dokument erst als fertig und wird verglichen, wenn seine neueste Aufbereitung abgeschlossen ist, nicht schon, wenn die erste endet.
+- Export der Synopse, Speichern eines Projekts und Speichern der Einstellungen schreiben zuerst in eine temporäre Datei. Schlägt das Schreiben fehl, bleibt die bisherige Datei erhalten statt einer kaputten oder leeren.
+- Einzelne, ungepaarte Surrogat-Zeichen in einem Text lassen den Word-Export nicht mehr scheitern; sie werden wie andere Zeichen weggelassen, die Word nicht speichern kann.
 
 ## [0.1.5] - 2026-12-05
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Synopio.Engine.IO;
 
 namespace Synopio.Engine.Projects;
 
@@ -25,7 +26,7 @@ public static class ProjectSerializer
             Right = ToRelative(project.Right, directory),
         };
 
-        File.WriteAllText(path, JsonSerializer.Serialize(portable, Options));
+        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(portable, Options));
     }
 
     public static SynopioProject Load(string path)

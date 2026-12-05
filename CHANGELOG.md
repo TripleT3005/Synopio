@@ -6,6 +6,8 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
+## [0.1.5] – 2026-12-05
+
 ### English
 
 #### Fixed

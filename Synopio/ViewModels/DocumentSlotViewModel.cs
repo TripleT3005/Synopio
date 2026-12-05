@@ -162,9 +162,27 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
     }
 
-    public async Task ApplyProjectAsync(ProjectDocument document)
+    public async Task<SourceDocument> ReadAsync(string path)
     {
-        await LoadAsync(document.Path);
+        IsBusy = true;
+        try
+        {
+            return await Task.Run(() => DocumentLoader.Load(path));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    public void ApplyProject(ProjectDocument document, SourceDocument source)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(source);
+
+        _preparationVersion++;
+        FilePath = document.Path;
+        Source = source;
         _firstPage = document.FirstPage;
         _lastPage = document.LastPage;
         _removeHeadersAndFooters = document.RemoveHeadersAndFooters;
@@ -178,10 +196,8 @@ public sealed class DocumentSlotViewModel : ObservableObject
         {
             Text = document.EditedText;
         }
-        else
-        {
-            await RegenerateTextAsync();
-        }
+
+        IsEdited = document.EditedText != null;
     }
 
     public ProjectDocument? ToProjectDocument() =>

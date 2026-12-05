@@ -446,14 +446,16 @@ public sealed class MainViewModel : ObservableObject
                     continue;
                 }
 
-                if (DocumentLoader.ComputeSha256(document.Path) != document.Sha256 && !_dialogs.Confirm(Localizer.Instance.Format("confirm.fileChanged", Path.GetFileName(document.Path))))
+                var source = await slot.ReadAsync(document.Path);
+                if (source.Sha256 != document.Sha256 && !_dialogs.Confirm(Localizer.Instance.Format("confirm.fileChanged", Path.GetFileName(document.Path))))
                 {
                     continue;
                 }
 
-                await slot.ApplyProjectAsync(document);
+                slot.ApplyProject(document, source);
             }
 
+            // Text is prepared only once both sides are loaded, because the ligature repair compares with the partner.
             foreach (var slot in new[] { Left, Right }.Where(slot => slot.Source != null && !slot.IsEdited))
             {
                 await slot.RegenerateTextAsync();

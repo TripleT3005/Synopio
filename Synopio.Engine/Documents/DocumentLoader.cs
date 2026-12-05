@@ -36,7 +36,5 @@ public static class DocumentLoader
         }
     }
 
-    public static string ComputeSha256(string path) => ComputeSha256(File.ReadAllBytes(path));
-
     private static string ComputeSha256(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 }

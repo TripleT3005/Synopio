@@ -271,6 +271,11 @@ public sealed class MainViewModel : ObservableObject
     private void ScheduleCompare()
     {
         _compareTimer.Stop();
+        if ((!Left.HasDocument || !Right.HasDocument) && _synopsis != null)
+        {
+            ClearSynopsis();
+        }
+
         if (CanCompare())
         {
             _compareTimer.Start();
@@ -328,6 +333,14 @@ public sealed class MainViewModel : ObservableObject
                 ScheduleCompare();
             }
         }
+    }
+
+    private void ClearSynopsis()
+    {
+        _synopsis = null;
+        Rows.ReplaceAll([]);
+        SelectedRow = null;
+        OnPropertyChanged(nameof(Statistics));
     }
 
     private void MoveToChange(int direction)
@@ -436,31 +449,20 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             var project = ProjectSerializer.Load(path);
+            if ((Left.IsEdited || Right.IsEdited) && !_dialogs.Confirm(Localizer.Instance["confirm.discardEdits"]))
+            {
+                return;
+            }
+
+            // Both documents are read before either side changes, so a read error leaves the previous state intact.
+            var leftSource = await ReadProjectDocumentAsync(Left, project.Left);
+            var rightSource = await ReadProjectDocumentAsync(Right, project.Right);
+
             IgnoreCase = project.Comparison.IgnoreCase;
             IgnoreHyphens = project.Comparison.IgnoreHyphens;
             IgnorePunctuation = project.Comparison.IgnorePunctuation;
-
-            foreach (var (slot, document) in new[] { (Left, project.Left), (Right, project.Right) })
-            {
-                if (document == null)
-                {
-                    continue;
-                }
-
-                if (!File.Exists(document.Path))
-                {
-                    _dialogs.ShowError(Localizer.Instance.Format("error.projectFileMissing", document.Path));
-                    continue;
-                }
-
-                var source = await slot.ReadAsync(document.Path);
-                if (source.Sha256 != document.Sha256 && !_dialogs.Confirm(Localizer.Instance.Format("confirm.fileChanged", Path.GetFileName(document.Path))))
-                {
-                    continue;
-                }
-
-                slot.ApplyProject(document, source);
-            }
+            ApplyProjectDocument(Left, project.Left, leftSource);
+            ApplyProjectDocument(Right, project.Right, rightSource);
 
             // Text is prepared only once both sides are loaded, because the ligature repair compares with the partner.
             foreach (var slot in new[] { Left, Right }.Where(slot => slot.Source != null && !slot.IsEdited))
@@ -479,6 +481,37 @@ public sealed class MainViewModel : ObservableObject
         {
             Left.EndBusy();
             Right.EndBusy();
+        }
+    }
+
+    private async Task<SourceDocument?> ReadProjectDocumentAsync(DocumentSlotViewModel slot, ProjectDocument? document)
+    {
+        if (document == null)
+        {
+            return null;
+        }
+
+        if (!File.Exists(document.Path))
+        {
+            _dialogs.ShowError(Localizer.Instance.Format("error.projectFileMissing", document.Path));
+            return null;
+        }
+
+        var source = await slot.ReadAsync(document.Path);
+        return source.Sha256 == document.Sha256 || _dialogs.Confirm(Localizer.Instance.Format("confirm.fileChanged", Path.GetFileName(document.Path)))
+            ? source
+            : null;
+    }
+
+    private static void ApplyProjectDocument(DocumentSlotViewModel slot, ProjectDocument? document, SourceDocument? source)
+    {
+        if (document != null && source != null)
+        {
+            slot.ApplyProject(document, source);
+        }
+        else
+        {
+            slot.Clear();
         }
     }
 

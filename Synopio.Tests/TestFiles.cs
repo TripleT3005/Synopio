@@ -1,4 +1,6 @@
 using System.IO;
+using Synopio.Services;
+using Synopio.ViewModels;
 
 namespace Synopio.Tests;
 
@@ -20,6 +22,9 @@ internal sealed class TestFiles : IDisposable
         File.WriteAllText(path, content);
         return path;
     }
+
+    public MainViewModel CreateMainViewModel(FakeDialogService dialogs) =>
+        new(dialogs, new SettingsService(Path.Combine(DirectoryPath, "settings.json")));
 
     public static string LongText(string marker) =>
         string.Join(Environment.NewLine + Environment.NewLine, Enumerable.Range(1, 5000).Select(number => $"{marker} paragraph {number}."));

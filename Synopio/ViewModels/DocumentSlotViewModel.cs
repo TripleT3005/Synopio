@@ -210,6 +210,22 @@ public sealed class DocumentSlotViewModel : ObservableObject
         IsEdited = document.EditedText != null;
     }
 
+    public void Clear()
+    {
+        _preparationVersion++;
+        FilePath = null;
+        Source = null;
+        _firstPage = null;
+        _lastPage = null;
+        OnPropertyChanged(nameof(FirstPage));
+        OnPropertyChanged(nameof(LastPage));
+
+        _isApplyingText = true;
+        Text = string.Empty;
+        _isApplyingText = false;
+        IsEdited = false;
+    }
+
     public ProjectDocument? ToProjectDocument() =>
         FilePath == null || Source == null
             ? null

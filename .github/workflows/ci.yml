@@ -48,3 +48,45 @@ jobs:
           manifest-path: Synopio/Synopio.csproj
           platforms: win-x64
           license-dir: licenses
+
+  minimum-sdk:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Pin the minimum SDK from global.json
+        id: sdk
+        shell: pwsh
+        run: |
+          $globalJson = Get-Content global.json -Raw | ConvertFrom-Json
+          # latestFeature would pick the newest SDK on the runner instead of the minimum
+          $globalJson.sdk.rollForward = "disable"
+          $globalJson | ConvertTo-Json -Depth 5 | Set-Content global.json -Encoding utf8
+          "version=$($globalJson.sdk.version)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+
+      - name: Check the SDK version
+        shell: pwsh
+        env:
+          MINIMUM_SDK: ${{ steps.sdk.outputs.version }}
+        run: |
+          $version = dotnet --version
+          if ($version -ne $env:MINIMUM_SDK) {
+            Write-Output "::error::Expected SDK $env:MINIMUM_SDK, got $version"
+            exit 1
+          }
+
+      - name: Restore
+        run: dotnet restore Synopio.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build Synopio.slnx --no-restore -c Release -warnaserror
+
+      - name: Test
+        run: dotnet test --project Synopio.Engine.Tests --no-build -c Release

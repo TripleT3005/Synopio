@@ -38,8 +38,11 @@ jobs:
       - name: Build
         run: dotnet build Synopio.slnx --no-restore -c Release -warnaserror
 
-      - name: Test
+      - name: Test engine
         run: dotnet test --project Synopio.Engine.Tests --no-build -c Release
+
+      - name: Test view models
+        run: dotnet test --project Synopio.Tests --no-build -c Release
 
       - name: Check third-party licenses
         uses: TripleT3005/TripleT3005/actions/third-party-licenses@main
@@ -80,5 +83,8 @@ jobs:
       - name: Build
         run: dotnet build Synopio.slnx --no-restore -c Release -warnaserror
 
-      - name: Test
+      - name: Test engine
         run: dotnet test --project Synopio.Engine.Tests --no-build -c Release
+
+      - name: Test view models
+        run: dotnet test --project Synopio.Tests --no-build -c Release

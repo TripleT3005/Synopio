@@ -14,14 +14,13 @@ public sealed class DocumentSlotViewModel : ObservableObject
     private SourceDocument? _source;
     private string _text = string.Empty;
     private bool _isEdited;
-    private bool _isBusy;
     private bool _isApplyingText;
     private int? _firstPage;
     private int? _lastPage;
     private bool _removeHeadersAndFooters = true;
     private bool _repairLigatures = true;
     private int _preparationVersion;
-    private int _runningPreparations;
+    private int _busyCount;
 
     // Constructor
     public DocumentSlotViewModel(string headingKey)
@@ -85,11 +84,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         private set => SetProperty(ref _isEdited, value);
     }
 
-    public bool IsBusy
-    {
-        get => _isBusy;
-        private set => SetProperty(ref _isBusy, value);
-    }
+    public bool IsBusy => _busyCount > 0;
 
     public int? FirstPage
     {
@@ -140,9 +135,26 @@ public sealed class DocumentSlotViewModel : ObservableObject
     }
 
     // Methods
+    public void BeginBusy()
+    {
+        // Loading, reading and overlapping preparations each hold the slot; it is ready only when the last of them ends.
+        if (_busyCount++ == 0)
+        {
+            OnPropertyChanged(nameof(IsBusy));
+        }
+    }
+
+    public void EndBusy()
+    {
+        if (--_busyCount == 0)
+        {
+            OnPropertyChanged(nameof(IsBusy));
+        }
+    }
+
     public async Task LoadAsync(string path)
     {
-        IsBusy = true;
+        BeginBusy();
         try
         {
             var source = await Task.Run(() => DocumentLoader.Load(path));
@@ -156,20 +168,20 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
         finally
         {
-            IsBusy = false;
+            EndBusy();
         }
     }
 
     public async Task<SourceDocument> ReadAsync(string path)
     {
-        IsBusy = true;
+        BeginBusy();
         try
         {
             return await Task.Run(() => DocumentLoader.Load(path));
         }
         finally
         {
-            IsBusy = false;
+            EndBusy();
         }
     }
 
@@ -231,8 +243,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         };
         var reference = Partner?.Source;
 
-        _runningPreparations++;
-        IsBusy = true;
+        BeginBusy();
         try
         {
             var text = await Task.Run(() => PreparedText.Format(TextPreparer.Prepare(source, options, reference)));
@@ -248,12 +259,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
         finally
         {
-            // An older preparation that finishes while a newer one runs must not report the slot as ready.
-            _runningPreparations--;
-            if (_runningPreparations == 0)
-            {
-                IsBusy = false;
-            }
+            EndBusy();
         }
     }
 

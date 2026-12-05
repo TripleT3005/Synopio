@@ -19,6 +19,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - After several quick changes to the page range or text options, a document is only shown as ready, and compared, once its newest preparation is finished, instead of once the first one ends.
 - Exporting the synopsis, saving a project and saving the settings write into a temporary file first. If writing fails, the previous file stays intact instead of a broken or empty one.
 - Single, unpaired surrogate characters in a text (for example from a PDF with broken font mappings) no longer make loading, the comparison or the Word export fail; Synopio leaves them out.
+- While a document is loading, it stays marked as busy until loading and text preparation are both finished, even if a page or text option is changed in the meantime. Dropping another file on it or opening a project is ignored during that time instead of starting a second load whose result could be overwritten by the first one.
 
 ### Deutsch
 
@@ -33,6 +34,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Nach mehreren schnellen Änderungen am Seitenbereich oder an den Textoptionen gilt ein Dokument erst als fertig und wird verglichen, wenn seine neueste Aufbereitung abgeschlossen ist, nicht schon, wenn die erste endet.
 - Export der Synopse, Speichern eines Projekts und Speichern der Einstellungen schreiben zuerst in eine temporäre Datei. Schlägt das Schreiben fehl, bleibt die bisherige Datei erhalten statt einer kaputten oder leeren.
 - Einzelne, ungepaarte Surrogat-Zeichen in einem Text (zum Beispiel aus einem PDF mit fehlerhafter Schriftzuordnung) lassen das Laden, den Vergleich und den Word-Export nicht mehr scheitern; Synopio lässt sie weg.
+- Während ein Dokument lädt, bleibt es als beschäftigt markiert, bis Laden und Aufbereitung beide abgeschlossen sind, auch wenn zwischendurch eine Seiten- oder Textoption geändert wird. Eine weitere darauf gezogene Datei und das Öffnen eines Projekts werden in dieser Zeit ignoriert, statt einen zweiten Ladevorgang zu starten, dessen Ergebnis vom ersten überschrieben werden könnte.
 
 ## [0.1.5] - 2026-12-05
 

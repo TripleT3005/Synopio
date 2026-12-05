@@ -138,9 +138,6 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
     }
 
-    // Events
-    public event EventHandler? TextRegenerated;
-
     // Methods
     public async Task LoadAsync(string path)
     {
@@ -246,7 +243,6 @@ public sealed class DocumentSlotViewModel : ObservableObject
             Text = text;
             _isApplyingText = false;
             IsEdited = false;
-            TextRegenerated?.Invoke(this, EventArgs.Empty);
         }
         finally
         {

@@ -8,7 +8,7 @@ internal static class CharacterNormalizer
     public static string Normalize(string text)
     {
         var builder = new StringBuilder(text.Length);
-        foreach (var character in text)
+        foreach (var character in UnicodeText.WithoutLoneSurrogates(text))
         {
             switch (character)
             {

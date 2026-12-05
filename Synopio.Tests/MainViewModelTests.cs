@@ -1,22 +1,16 @@
-using System.IO;
-using Synopio.Services;
 using Synopio.ViewModels;
 
 namespace Synopio.Tests;
 
 public class MainViewModelTests
 {
-    // Helpers
-    private static MainViewModel CreateViewModel(TestFiles files, FakeDialogService dialogs) =>
-        new(dialogs, new SettingsService(Path.Combine(files.DirectoryPath, "settings.json")));
-
     // Tests
     [Fact]
     public void DropWhileSlotLoadsIsIgnored() => DispatcherRunner.Run(async () =>
     {
         using var files = new TestFiles();
         var dialogs = new FakeDialogService();
-        var viewModel = CreateViewModel(files, dialogs);
+        var viewModel = files.CreateMainViewModel(dialogs);
         var first = files.Write("first.txt", TestFiles.LongText("First"));
         var second = files.Write("second.txt", "Second.");
 
@@ -34,7 +28,7 @@ public class MainViewModelTests
     public void ProjectCannotBeOpenedWhileDocumentLoads() => DispatcherRunner.Run(async () =>
     {
         using var files = new TestFiles();
-        var viewModel = CreateViewModel(files, new FakeDialogService());
+        var viewModel = files.CreateMainViewModel(new FakeDialogService());
 
         var load = viewModel.LoadDocumentAsync(viewModel.Right, files.Write("right.txt", TestFiles.LongText("Right")));
 

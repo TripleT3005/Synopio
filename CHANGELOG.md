@@ -20,6 +20,8 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Exporting the synopsis, saving a project and saving the settings write into a temporary file first. If writing fails, the previous file stays intact instead of a broken or empty one.
 - Single, unpaired surrogate characters in a text (for example from a PDF with broken font mappings) no longer make loading, the comparison or the Word export fail; Synopio leaves them out.
 - While a document is loading, it stays marked as busy until loading and text preparation are both finished, even if a page or text option is changed in the meantime. Dropping another file on it or opening a project is ignored during that time instead of starting a second load whose result could be overwritten by the first one.
+- Opening a project asks first if a text was edited by hand, like loading a single document.
+- If a document of a project cannot be read, opening the project changes nothing; before, one side could show the new file name with the old text. A document that is missing or whose changed version is not loaded leaves its side empty instead of keeping the previous document.
 
 ### Deutsch
 
@@ -35,6 +37,8 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Export der Synopse, Speichern eines Projekts und Speichern der Einstellungen schreiben zuerst in eine temporäre Datei. Schlägt das Schreiben fehl, bleibt die bisherige Datei erhalten statt einer kaputten oder leeren.
 - Einzelne, ungepaarte Surrogat-Zeichen in einem Text (zum Beispiel aus einem PDF mit fehlerhafter Schriftzuordnung) lassen das Laden, den Vergleich und den Word-Export nicht mehr scheitern; Synopio lässt sie weg.
 - Während ein Dokument lädt, bleibt es als beschäftigt markiert, bis Laden und Aufbereitung beide abgeschlossen sind, auch wenn zwischendurch eine Seiten- oder Textoption geändert wird. Eine weitere darauf gezogene Datei und das Öffnen eines Projekts werden in dieser Zeit ignoriert, statt einen zweiten Ladevorgang zu starten, dessen Ergebnis vom ersten überschrieben werden könnte.
+- Das Öffnen eines Projekts fragt vorher nach, wenn ein Text von Hand bearbeitet wurde, wie beim Laden eines einzelnen Dokuments.
+- Lässt sich ein Dokument eines Projekts nicht lesen, ändert das Öffnen des Projekts nichts; bisher konnte eine Seite den neuen Dateinamen mit dem alten Text zeigen. Ein fehlendes Dokument oder eines, dessen geänderte Fassung nicht geladen wird, lässt seine Seite leer, statt das vorherige Dokument stehen zu lassen.
 
 ## [0.1.5] - 2026-12-05
 

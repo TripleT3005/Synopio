@@ -6,7 +6,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 
 ## [Unreleased]
 
-## [0.1.5] – 2026-12-05
+## [0.1.5] - 2026-12-05
 
 ### English
 
@@ -20,7 +20,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Der Installer-Parameter `/NOICONS` lässt den Startmenü-Eintrag jetzt wie beschrieben weg.
 - Die Deinstallation lässt keine leeren Registry-Schlüssel der `.synopio`-Dateizuordnung mehr zurück.
 
-## [0.1.4] – 2026-12-05
+## [0.1.4] - 2026-12-05
 
 ### English
 
@@ -32,7 +32,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 #### Behoben
 - Lange Passagen mit gleichförmigem Wortlaut, etwa Gebührentabellen oder wiederkehrende Klauseln, werden jetzt Wort für Wort verglichen. Bisher erschien eine Passage ab etwa 80 ähnlichen Absätzen ohne ein Wort, das nur einmal vorkommt, als vollständig geändert, auch wenn sich nur wenige Wörter unterschieden.
 
-## [0.1.3] – 2026-12-04
+## [0.1.3] - 2026-12-04
 
 ### English
 
@@ -44,7 +44,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 #### Geändert
 - Markdown-Dateien werden mit einem Markdown-Parser gelesen und als der Text verglichen, den man beim Lesen sieht: Hervorhebungen, Linkziele, Escape-Zeichen und Tabellenstriche erscheinen nicht mehr als Änderung, wenn eine Markdown-Datei mit einer PDF-, Word- oder Textfassung verglichen wird. Nummerierte Listen behalten ihre Nummern, Aufzählungspunkte erscheinen als `•`, HTML und Front Matter werden übergangen.
 
-## [0.1.2] – 2026-11-06
+## [0.1.2] - 2026-11-06
 
 ### English
 
@@ -56,7 +56,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 #### Behoben
 - Die Titelleiste nimmt nicht mehr die Farben des Desktop-Hintergrunds an und bleibt neutral wie der Rest des Fensters.
 
-## [0.1.1] – 2026-11-06
+## [0.1.1] - 2026-11-06
 
 ### English
 
@@ -68,7 +68,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 #### Behoben
 - Beim Öffnen einer Projektdatei werden verstümmelte Wörter in PDFs auch anhand der Wörter des anderen Dokuments repariert, so wie beim Öffnen der einzelnen Dateien. Vorher konnten Wörter wie `Änderungen` als Änderung erscheinen.
 
-## [0.1.0] – 2026-11-06
+## [0.1.0] - 2026-11-06
 
 ### English
 

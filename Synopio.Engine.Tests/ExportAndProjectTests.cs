@@ -136,4 +136,41 @@ public class ExportAndProjectTests
             directory.Delete(recursive: true);
         }
     }
+
+    [Theory]
+    [InlineData("""{"formatVersion": 1, "left": {"path": null, "sha256": "abc"}}""")]
+    [InlineData("""{"formatVersion": 1, "left": {"path": "alt.pdf", "sha256": null}}""")]
+    [InlineData("""{"formatVersion": 1, "comparison": null}""")]
+    public void ProjectWithNullInRequiredFieldIsRejectedAsInvalidJson(string json)
+    {
+        var directory = Directory.CreateTempSubdirectory("synopio-test-");
+        try
+        {
+            var projectPath = Path.Combine(directory.FullName, "Vergleich.synopio");
+            File.WriteAllText(projectPath, json);
+
+            Assert.ThrowsAny<System.Text.Json.JsonException>(() => ProjectSerializer.Load(projectPath));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ProjectWithInvalidDocumentPathIsRejectedAsInvalidData()
+    {
+        var directory = Directory.CreateTempSubdirectory("synopio-test-");
+        try
+        {
+            var projectPath = Path.Combine(directory.FullName, "Vergleich.synopio");
+            File.WriteAllText(projectPath, """{"formatVersion": 1, "left": {"path": "alt\u0000.pdf", "sha256": "abc"}}""");
+
+            Assert.Throws<InvalidDataException>(() => ProjectSerializer.Load(projectPath));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
 }

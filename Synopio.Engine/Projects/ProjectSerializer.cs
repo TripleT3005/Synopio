@@ -12,6 +12,7 @@ public static class ProjectSerializer
         WriteIndented = true,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        RespectNullableAnnotations = true,
     };
 
     // Methods
@@ -40,11 +41,19 @@ public static class ProjectSerializer
         }
 
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? string.Empty;
-        return project with
+        try
         {
-            Left = ToAbsolute(project.Left, directory),
-            Right = ToAbsolute(project.Right, directory),
-        };
+            return project with
+            {
+                Left = ToAbsolute(project.Left, directory),
+                Right = ToAbsolute(project.Right, directory),
+            };
+        }
+        catch (ArgumentException exception)
+        {
+            // A document path with characters that are invalid in paths only fails here, after the JSON itself was valid.
+            throw new InvalidDataException(path, exception);
+        }
     }
 
     private static ProjectDocument? ToRelative(ProjectDocument? document, string directory) =>

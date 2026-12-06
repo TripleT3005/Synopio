@@ -30,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _ignorePunctuation;
     private bool _isComparing;
     private bool _comparePending;
+    private int _documentsVersion;
     private bool _showSynopsisAfterCompare;
     private readonly DispatcherTimer _compareTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private int _selectedTabIndex;
@@ -271,9 +272,13 @@ public sealed class MainViewModel : ObservableObject
     private void ScheduleCompare()
     {
         _compareTimer.Stop();
-        if ((!Left.HasDocument || !Right.HasDocument) && _synopsis != null)
+        if (!Left.HasDocument || !Right.HasDocument)
         {
-            ClearSynopsis();
+            _documentsVersion++;
+            if (_synopsis != null)
+            {
+                ClearSynopsis();
+            }
         }
 
         if (CanCompare())
@@ -303,7 +308,13 @@ public sealed class MainViewModel : ObservableObject
             var right = Right.GetParagraphs();
             var options = ComparisonOptions;
             var stopwatch = Stopwatch.StartNew();
+            var documentsVersion = _documentsVersion;
             var synopsis = await Task.Run(() => SynopsisBuilder.Compare(left, right, options));
+            if (documentsVersion != _documentsVersion)
+            {
+                // A side lost its document while comparing, so this result belongs to a document that is gone.
+                return;
+            }
 
             _synopsis = synopsis;
             Rows.ReplaceAll(synopsis.Rows.Select((row, index) => new SynopsisRowViewModel(row, index + 1)));

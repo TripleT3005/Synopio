@@ -93,6 +93,27 @@ public class ProjectLoadTests
     });
 
     [Fact]
+    public void CompareStillRunningDoesNotRestoreClearedSynopsis() => DispatcherRunner.Run(async () =>
+    {
+        using var files = new TestFiles();
+        var dialogs = new FakeDialogService();
+        var viewModel = files.CreateMainViewModel(dialogs);
+        await viewModel.LoadDocumentAsync(viewModel.Left, files.Write("previous-left.txt", TestFiles.LongText("Left")));
+        await viewModel.LoadDocumentAsync(viewModel.Right, files.Write("previous-right.txt", TestFiles.LongText("Right")));
+        await TestFiles.WaitUntilAsync(() => viewModel.IsComparing);
+        var missing = Path.Combine(files.DirectoryPath, "missing.txt");
+        var project = WriteProject(files, Document(files.Write("left.txt", "Project left.")), new ProjectDocument { Path = missing, Sha256 = "0" });
+
+        await viewModel.LoadProjectAsync(project);
+        Assert.True(viewModel.IsComparing);
+        await TestFiles.WaitUntilAsync(() => !viewModel.IsComparing);
+
+        Assert.False(viewModel.Right.HasDocument);
+        Assert.Empty(viewModel.Rows);
+        Assert.False(viewModel.ExportDocxCommand.CanExecute(null));
+    });
+
+    [Fact]
     public void ChangedDocumentThatIsDeclinedClearsItsSide() => DispatcherRunner.Run(async () =>
     {
         using var files = new TestFiles();

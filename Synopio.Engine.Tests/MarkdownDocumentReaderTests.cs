@@ -43,6 +43,24 @@ public class MarkdownDocumentReaderTests
     }
 
     [Fact]
+    public void NestedInlinesKeepTheirOrder()
+    {
+        var lines = Lines("A ***b [c *d* e](x.md) f*** g **h *i `j`* k** l");
+
+        Assert.Equal(["A b c d e f g h i j k l"], lines);
+    }
+
+    [Fact]
+    public void DeeplyNestedEmphasisDoesNotOverflowTheStack()
+    {
+        var stars = new string('*', 20000);
+
+        var lines = Lines(stars + "a" + stars);
+
+        Assert.Equal(["a"], lines);
+    }
+
+    [Fact]
     public void TablesCodeFrontMatterAndHtmlAreHandled()
     {
         var lines = Lines("---\ntitle: Satzung\n---\n\n| Medium | Frist |\n|---|---|\n| Buch | 4 Wochen |\n\n```\nZeile 1\nZeile 2\n```\n\n<!-- Kommentar -->\n");

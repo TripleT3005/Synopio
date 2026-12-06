@@ -12,6 +12,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
     // Fields
     private string? _filePath;
     private SourceDocument? _source;
+    private SourceDocument? _textSource;
     private string _text = string.Empty;
     private bool _isEdited;
     private bool _isApplyingText;
@@ -74,6 +75,11 @@ public sealed class DocumentSlotViewModel : ObservableObject
             if (SetProperty(ref _text, value) && !_isApplyingText)
             {
                 IsEdited = true;
+                if (_textSource == Source)
+                {
+                    // A running preparation of the same document would overwrite this edit without asking.
+                    _preparationVersion++;
+                }
             }
         }
     }
@@ -205,6 +211,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         if (document.EditedText != null)
         {
             Text = document.EditedText;
+            _textSource = source;
         }
 
         IsEdited = document.EditedText != null;
@@ -215,6 +222,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
         _preparationVersion++;
         FilePath = null;
         Source = null;
+        _textSource = null;
         _firstPage = null;
         _lastPage = null;
         OnPropertyChanged(nameof(FirstPage));
@@ -272,6 +280,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
             Text = text;
             _isApplyingText = false;
             IsEdited = false;
+            _textSource = source;
         }
         finally
         {

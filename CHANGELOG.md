@@ -22,6 +22,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - While a document is loading, it stays marked as busy until loading and text preparation are both finished, even if a page or text option is changed in the meantime. Dropping another file on it or opening a project is ignored during that time instead of starting a second load whose result could be overwritten by the first one.
 - Opening a project asks first if a text was edited by hand, like loading a single document.
 - If a document of a project cannot be read, opening the project changes nothing; before, one side could show the new file name with the old text. A document that is missing or whose changed version is not loaded leaves its side empty instead of keeping the previous document.
+- A correction typed in the text tab while Synopio is still preparing the same document, for example after the other document was loaded, is no longer overwritten by the prepared text.
 
 ### Deutsch
 
@@ -39,6 +40,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Während ein Dokument lädt, bleibt es als beschäftigt markiert, bis Laden und Aufbereitung beide abgeschlossen sind, auch wenn zwischendurch eine Seiten- oder Textoption geändert wird. Eine weitere darauf gezogene Datei und das Öffnen eines Projekts werden in dieser Zeit ignoriert, statt einen zweiten Ladevorgang zu starten, dessen Ergebnis vom ersten überschrieben werden könnte.
 - Das Öffnen eines Projekts fragt vorher nach, wenn ein Text von Hand bearbeitet wurde, wie beim Laden eines einzelnen Dokuments.
 - Lässt sich ein Dokument eines Projekts nicht lesen, ändert das Öffnen des Projekts nichts; bisher konnte eine Seite den neuen Dateinamen mit dem alten Text zeigen. Ein fehlendes Dokument oder eines, dessen geänderte Fassung nicht geladen wird, lässt seine Seite leer, statt das vorherige Dokument stehen zu lassen.
+- Eine Korrektur im Text-Tab, die getippt wird, während Synopio dasselbe Dokument noch aufbereitet (zum Beispiel nach dem Laden des anderen Dokuments), wird nicht mehr vom aufbereiteten Text überschrieben.
 
 ## [0.1.5] - 2026-12-05
 

@@ -102,10 +102,16 @@ public sealed class MarkdownDocumentReader : IDocumentReader
         return builder.ToString();
     }
 
+    // Walks the inline tree with an explicit stack: deeply nested emphasis (for example thousands of `*`)
+    // would otherwise overflow the call stack, which .NET cannot catch.
     private static void AppendInlines(ContainerInline container, StringBuilder builder)
     {
-        foreach (var inline in container)
+        var resumeAfterContainer = new Stack<Inline>();
+        var next = container.FirstChild;
+        while (next is not null || resumeAfterContainer.TryPop(out next))
         {
+            var inline = next;
+            next = inline.NextSibling;
             switch (inline)
             {
                 case LiteralInline literal:
@@ -124,7 +130,12 @@ public sealed class MarkdownDocumentReader : IDocumentReader
                     builder.Append(' ');
                     break;
                 case ContainerInline nested:
-                    AppendInlines(nested, builder);
+                    if (next is not null)
+                    {
+                        resumeAfterContainer.Push(next);
+                    }
+
+                    next = nested.FirstChild;
                     break;
             }
         }

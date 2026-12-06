@@ -25,6 +25,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - A comparison that is still running when a side is emptied, for example because a document of a project is missing, no longer brings back the old synopsis afterwards.
 - A correction typed in the text tab while Synopio is still preparing the same document, for example after the other document was loaded, is no longer overwritten by the prepared text.
 - A project file with empty entries where a value is required or with an invalid document path, for example after editing it by hand, shows the usual message that loading failed instead of an unexpected error. Opened by double-click, it no longer closes Synopio.
+- A Markdown file with very deeply nested emphasis, such as thousands of `*` in a row, no longer closes Synopio without a message; it is read like any other file.
 
 ### Deutsch
 
@@ -45,6 +46,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Ein noch laufender Vergleich bringt die alte Synopse nicht mehr zurück, wenn eine Seite inzwischen geleert wurde, zum Beispiel weil ein Dokument eines Projekts fehlt.
 - Eine Korrektur im Text-Tab, die getippt wird, während Synopio dasselbe Dokument noch aufbereitet (zum Beispiel nach dem Laden des anderen Dokuments), wird nicht mehr vom aufbereiteten Text überschrieben.
 - Eine Projektdatei mit leeren Einträgen an Stellen, die einen Wert brauchen, oder mit einem ungültigen Dokumentpfad, zum Beispiel nach einer Bearbeitung von Hand, zeigt die übliche Meldung, dass das Laden fehlgeschlagen ist, statt eines unerwarteten Fehlers. Per Doppelklick geöffnet, beendet sie Synopio nicht mehr.
+- Eine Markdown-Datei mit sehr tief verschachtelter Hervorhebung, etwa Tausenden `*` hintereinander, beendet Synopio nicht mehr ohne Meldung; sie wird wie jede andere Datei gelesen.
 
 ## [0.1.5] - 2026-12-05
 

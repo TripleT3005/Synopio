@@ -24,6 +24,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - If a document of a project cannot be read, opening the project changes nothing; before, one side could show the new file name with the old text. A document that is missing or whose changed version is not loaded leaves its side empty instead of keeping the previous document.
 - A comparison that is still running when a side is emptied, for example because a document of a project is missing, no longer brings back the old synopsis afterwards.
 - A correction typed in the text tab while Synopio is still preparing the same document, for example after the other document was loaded, is no longer overwritten by the prepared text.
+- A project file with empty entries where a value is required or with an invalid document path, for example after editing it by hand, shows the usual message that loading failed instead of an unexpected error. Opened by double-click, it no longer closes Synopio.
 
 ### Deutsch
 
@@ -43,6 +44,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Lässt sich ein Dokument eines Projekts nicht lesen, ändert das Öffnen des Projekts nichts; bisher konnte eine Seite den neuen Dateinamen mit dem alten Text zeigen. Ein fehlendes Dokument oder eines, dessen geänderte Fassung nicht geladen wird, lässt seine Seite leer, statt das vorherige Dokument stehen zu lassen.
 - Ein noch laufender Vergleich bringt die alte Synopse nicht mehr zurück, wenn eine Seite inzwischen geleert wurde, zum Beispiel weil ein Dokument eines Projekts fehlt.
 - Eine Korrektur im Text-Tab, die getippt wird, während Synopio dasselbe Dokument noch aufbereitet (zum Beispiel nach dem Laden des anderen Dokuments), wird nicht mehr vom aufbereiteten Text überschrieben.
+- Eine Projektdatei mit leeren Einträgen an Stellen, die einen Wert brauchen, oder mit einem ungültigen Dokumentpfad, zum Beispiel nach einer Bearbeitung von Hand, zeigt die übliche Meldung, dass das Laden fehlgeschlagen ist, statt eines unerwarteten Fehlers. Per Doppelklick geöffnet, beendet sie Synopio nicht mehr.
 
 ## [0.1.5] - 2026-12-05
 

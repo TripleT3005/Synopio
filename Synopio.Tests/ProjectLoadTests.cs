@@ -162,4 +162,24 @@ public class ProjectLoadTests
         Assert.Contains("Project right", viewModel.Right.Text, StringComparison.Ordinal);
         Assert.False(viewModel.Right.IsEdited);
     });
+
+    [Theory]
+    [InlineData("""{"formatVersion": 1, "left": {"path": null, "sha256": "abc"}}""")]
+    [InlineData("""{"formatVersion": 1, "comparison": null}""")]
+    public void ProjectWithNullFieldShowsLoadErrorAndKeepsState(string json) => DispatcherRunner.Run(async () =>
+    {
+        using var files = new TestFiles();
+        var dialogs = new FakeDialogService();
+        var viewModel = await CreateLoadedViewModelAsync(files, dialogs);
+        var project = files.Write("broken" + SynopioProject.FileExtension, json);
+
+        await viewModel.LoadProjectAsync(project);
+
+        var error = Assert.Single(dialogs.Errors);
+        Assert.Contains("broken" + SynopioProject.FileExtension, error, StringComparison.Ordinal);
+        Assert.EndsWith("previous-left.txt", viewModel.Left.FilePath, StringComparison.Ordinal);
+        Assert.EndsWith("previous-right.txt", viewModel.Right.FilePath, StringComparison.Ordinal);
+        Assert.False(viewModel.Left.IsBusy);
+        Assert.False(viewModel.Right.IsBusy);
+    });
 }

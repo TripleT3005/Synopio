@@ -36,8 +36,23 @@ internal static class SequenceMatcher
         return (leftMatched, rightMatched);
     }
 
+    // The nesting of gaps between anchors depends only on the input, so the gaps wait on an explicit stack
+    // instead of the call stack, which crafted documents could overflow. The order does not matter: Match sorts the pairs.
     private static void MatchRange(int[] left, int[] right, int leftStart, int leftEnd, int rightStart, int rightEnd, List<(int, int)> pairs)
     {
+        var ranges = new Stack<(int LeftStart, int LeftEnd, int RightStart, int RightEnd)>();
+        ranges.Push((leftStart, leftEnd, rightStart, rightEnd));
+
+        while (ranges.TryPop(out var range))
+        {
+            MatchSingleRange(left, right, range, ranges, pairs);
+        }
+    }
+
+    private static void MatchSingleRange(int[] left, int[] right, (int LeftStart, int LeftEnd, int RightStart, int RightEnd) range, Stack<(int LeftStart, int LeftEnd, int RightStart, int RightEnd)> ranges, List<(int, int)> pairs)
+    {
+        var (leftStart, leftEnd, rightStart, rightEnd) = range;
+
         while (leftStart < leftEnd && rightStart < rightEnd && left[leftStart] == right[rightStart])
         {
             pairs.Add((leftStart++, rightStart++));
@@ -60,13 +75,13 @@ internal static class SequenceMatcher
             var previousRight = rightStart;
             foreach (var (anchorLeft, anchorRight) in anchors)
             {
-                MatchRange(left, right, previousLeft, anchorLeft, previousRight, anchorRight, pairs);
+                ranges.Push((previousLeft, anchorLeft, previousRight, anchorRight));
                 pairs.Add((anchorLeft, anchorRight));
                 previousLeft = anchorLeft + 1;
                 previousRight = anchorRight + 1;
             }
 
-            MatchRange(left, right, previousLeft, leftEnd, previousRight, rightEnd, pairs);
+            ranges.Push((previousLeft, leftEnd, previousRight, rightEnd));
             return;
         }
 

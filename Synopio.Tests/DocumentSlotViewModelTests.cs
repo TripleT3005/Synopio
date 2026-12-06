@@ -1,3 +1,4 @@
+using System.Windows.Threading;
 using Synopio.ViewModels;
 
 namespace Synopio.Tests;
@@ -27,6 +28,44 @@ public class DocumentSlotViewModelTests
 
         Assert.Equal([true, false], busyStates);
         Assert.EndsWith("new.txt", slot.FilePath, StringComparison.Ordinal);
+        Assert.Contains("New text", slot.Text, StringComparison.Ordinal);
+        Assert.False(slot.IsEdited);
+    });
+
+    [Fact]
+    public void EditDuringPreparationIsKept() => DispatcherRunner.Run(async () =>
+    {
+        using var files = new TestFiles();
+        var slot = new DocumentSlotViewModel("document.left");
+        await slot.LoadAsync(files.Write("document.txt", TestFiles.LongText("Prepared")));
+
+        slot.RepairLigatures = false;
+        Assert.True(slot.IsBusy);
+        slot.Text = "Corrected by hand.";
+        await TestFiles.WaitUntilAsync(() => !slot.IsBusy);
+
+        Assert.Equal("Corrected by hand.", slot.Text);
+        Assert.True(slot.IsEdited);
+    });
+
+    [Fact]
+    public void EditOfPreviousDocumentIsReplacedByNewDocument() => DispatcherRunner.Run(async () =>
+    {
+        using var files = new TestFiles();
+        var slot = new DocumentSlotViewModel("document.left");
+        await slot.LoadAsync(files.Write("old.txt", "Old text."));
+        slot.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DocumentSlotViewModel.Source))
+            {
+                // Queued behind the synchronous part of the load, so the edit lands while the new text is prepared.
+                _ = Dispatcher.CurrentDispatcher.InvokeAsync(() => slot.Text = "Old text, corrected.");
+            }
+        };
+
+        await slot.LoadAsync(files.Write("new.txt", TestFiles.LongText("New text")));
+        await TestFiles.WaitUntilAsync(() => !slot.IsBusy);
+
         Assert.Contains("New text", slot.Text, StringComparison.Ordinal);
         Assert.False(slot.IsEdited);
     });

@@ -23,6 +23,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Opening a project asks first if a text was edited by hand, like loading a single document.
 - If a document of a project cannot be read, opening the project changes nothing; before, one side could show the new file name with the old text. A document that is missing or whose changed version is not loaded leaves its side empty instead of keeping the previous document.
 - A comparison that is still running when a side is emptied, for example because a document of a project is missing, no longer brings back the old synopsis afterwards.
+- A correction typed in the text tab while Synopio is still preparing the same document, for example after the other document was loaded, is no longer overwritten by the prepared text.
 
 ### Deutsch
 
@@ -41,6 +42,7 @@ Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep
 - Das Öffnen eines Projekts fragt vorher nach, wenn ein Text von Hand bearbeitet wurde, wie beim Laden eines einzelnen Dokuments.
 - Lässt sich ein Dokument eines Projekts nicht lesen, ändert das Öffnen des Projekts nichts; bisher konnte eine Seite den neuen Dateinamen mit dem alten Text zeigen. Ein fehlendes Dokument oder eines, dessen geänderte Fassung nicht geladen wird, lässt seine Seite leer, statt das vorherige Dokument stehen zu lassen.
 - Ein noch laufender Vergleich bringt die alte Synopse nicht mehr zurück, wenn eine Seite inzwischen geleert wurde, zum Beispiel weil ein Dokument eines Projekts fehlt.
+- Eine Korrektur im Text-Tab, die getippt wird, während Synopio dasselbe Dokument noch aufbereitet (zum Beispiel nach dem Laden des anderen Dokuments), wird nicht mehr vom aufbereiteten Text überschrieben.
 
 ## [0.1.5] - 2026-12-05
 

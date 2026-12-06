@@ -30,6 +30,35 @@ public class SequenceMatcherTests
         return (left, [.. right]);
     }
 
+    // Each level has one anchor that is unique only inside the gap of the level above: m_k is followed by a
+    // copy of m_(k-1), which makes m_(k-1) ambiguous on all outer levels.
+    private static (int[] Left, int[] Right) NestedAnchors(int levels)
+    {
+        int[] Side(int openOffset, int closeOffset)
+        {
+            var words = new List<int>();
+            for (var level = levels; level >= 1; level--)
+            {
+                words.Add(openOffset + level);
+            }
+
+            for (var level = 1; level <= levels; level++)
+            {
+                words.Add(level);
+                if (level > 1)
+                {
+                    words.Add(level - 1);
+                }
+
+                words.Add(closeOffset + level);
+            }
+
+            return [.. words];
+        }
+
+        return (Side(levels, 2 * levels), Side(3 * levels, 4 * levels));
+    }
+
     // Tests
     [Theory]
     [InlineData(1)]
@@ -57,5 +86,35 @@ public class SequenceMatcherTests
 
         Assert.DoesNotContain(true, leftMatched);
         Assert.DoesNotContain(true, rightMatched);
+    }
+
+    [Fact]
+    public void DeeplyNestedAnchorsDoNotOverflowTheStack()
+    {
+        const int SmallStack = 256 * 1024;
+        var (left, right) = NestedAnchors(2_000);
+        (bool[] Left, bool[] Right)? result = null;
+        Exception? failure = null;
+
+        var thread = new Thread(
+            () =>
+            {
+                try
+                {
+                    result = SequenceMatcher.Match(left, right);
+                }
+                catch (Exception exception)
+                {
+                    failure = exception;
+                }
+            },
+            SmallStack);
+        thread.Start();
+        thread.Join();
+
+        Assert.Null(failure);
+        Assert.NotNull(result);
+        var (leftMatched, rightMatched) = result.Value;
+        Assert.Equal(leftMatched.Count(matched => matched), rightMatched.Count(matched => matched));
     }
 }

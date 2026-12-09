@@ -1,8 +1,32 @@
 # Changelog
 
-All notable changes to Synopio, grouped by version in the style of [Keep a Changelog](https://keepachangelog.com/). The section of each version is used as its release notes. Changes on `main` that are not released yet are collected under [Unreleased] and move into the section of the next version.
+All notable changes to Synopio, grouped by version in the style of [Keep a Changelog](https://keepachangelog.com/). The section of each version is used as its release notes. Changes on `dev` that are not released yet are collected under [Unreleased] and move into the section of the next version.
 
-Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `main`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
+Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `dev`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
+
+## [Unreleased]
+
+### English
+
+#### Fixed
+- **Repair garbled words** no longer turns ordinary words before a comma, bracket or digit into other words (for example “er,” into “erst”) and leaves enumeration markers such as “i)” unchanged.
+- **Remove headers and footers** no longer removes numbered headings such as “§ 3” or “Artikel 2” at the top of several pages, and only counts lines that repeat at the same place on the page.
+- Opening a project no longer freezes the window while a document on a slow network drive is checked.
+- Closing Synopio with text corrections that are not saved in a project now asks whether to save a project instead of discarding them.
+
+#### Security
+- Project files no longer open documents on other computers or device paths, which made Windows sign in to that server with your account; Synopio shows the path instead. Files on the share the project was opened from still open.
+
+### Deutsch
+
+#### Behoben
+- **Verstümmelte Wörter reparieren** macht aus normalen Wörtern vor Komma, Klammer oder Ziffer keine anderen Wörter mehr (etwa aus „er,“ „erst“) und lässt Gliederungspunkte wie „i)“ unverändert.
+- **Kopf- und Fußzeilen entfernen** entfernt keine nummerierten Überschriften wie „§ 3“ oder „Artikel 2“ oben auf mehreren Seiten mehr und zählt nur Zeilen, die an derselben Stelle der Seite wiederkehren.
+- Das Öffnen eines Projekts friert das Fenster nicht mehr ein, während ein Dokument auf einem langsamen Netzlaufwerk geprüft wird.
+- Beim Schließen mit Textkorrekturen, die in keinem Projekt gespeichert sind, fragt Synopio jetzt, ob ein Projekt gespeichert werden soll, statt sie zu verwerfen.
+
+#### Sicherheit
+- Projektdateien öffnen keine Dokumente auf anderen Computern oder Gerätepfaden mehr, bei denen sich Windows mit dem eigenen Konto am Server angemeldet hat; Synopio zeigt stattdessen den Pfad an. Dateien auf der Freigabe, von der das Projekt geöffnet wurde, werden weiterhin geöffnet.
 
 ## [0.1.6] - 2026-12-07
 

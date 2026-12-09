@@ -415,12 +415,27 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private void SaveProject()
+    public bool ConfirmClose()
+    {
+        if (!Left.HasUnsavedEdits && !Right.HasUnsavedEdits)
+        {
+            return true;
+        }
+
+        return _dialogs.AskToSave(Localizer.Instance["confirm.saveEditsBeforeClosing"]) switch
+        {
+            SaveChoice.Save => SaveProject(),
+            SaveChoice.Discard => true,
+            _ => false,
+        };
+    }
+
+    private bool SaveProject()
     {
         var path = _dialogs.SaveFile($"{Localizer.Instance["filter.project"]}|*{SynopioProject.FileExtension}", Localizer.Instance["project.defaultFileName"] + SynopioProject.FileExtension);
         if (path == null)
         {
-            return;
+            return false;
         }
 
         try
@@ -431,11 +446,15 @@ public sealed class MainViewModel : ObservableObject
                 Right = Right.ToProjectDocument(),
                 Comparison = ComparisonOptions,
             });
+            Left.MarkEditsSaved();
+            Right.MarkEditsSaved();
             Status = Localizer.Instance.Format("status.projectSaved", Path.GetFileName(path));
+            return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             _dialogs.ShowError(Localizer.Instance.Format("error.saveFailed", exception.Message));
+            return false;
         }
     }
 

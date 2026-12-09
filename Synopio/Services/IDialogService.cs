@@ -9,6 +9,8 @@ public interface IDialogService
 
     bool Confirm(string message);
 
+    SaveChoice AskToSave(string message);
+
     void ShowError(string message);
 
     void ShowAbout();

@@ -66,6 +66,7 @@ status.compareFailed = The comparison failed: {0}
 confirm.discardEdits = The text was edited manually. Discard the changes?
 confirm.openExport = The synopsis was saved. Open it now?
 confirm.fileChanged = The file {0} has changed since the project was saved. Load it anyway?
+confirm.saveEditsBeforeClosing = The text was edited manually, and the changes are not saved in a project. Save a project before closing? Otherwise the changes are lost.
 
 error.unsupportedFile = The file type of {0} is not supported. Supported are PDF, Word (DOCX), text (TXT) and Markdown (MD).
 error.loadFailed = {0} could not be loaded: {1}

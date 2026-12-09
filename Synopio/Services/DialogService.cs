@@ -24,6 +24,14 @@ public sealed class DialogService : IDialogService
     public bool Confirm(string message) =>
         MessageBox.Show(Application.Current.MainWindow, message, Localizer.Instance["app.title"], MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
+    public SaveChoice AskToSave(string message) =>
+        MessageBox.Show(Application.Current.MainWindow, message, Localizer.Instance["app.title"], MessageBoxButton.YesNoCancel, MessageBoxImage.Warning) switch
+        {
+            MessageBoxResult.Yes => SaveChoice.Save,
+            MessageBoxResult.No => SaveChoice.Discard,
+            _ => SaveChoice.Cancel,
+        };
+
     public void ShowError(string message) =>
         MessageBox.Show(Application.Current.MainWindow, message, Localizer.Instance["app.title"], MessageBoxButton.OK, MessageBoxImage.Error);
 

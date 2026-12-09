@@ -71,6 +71,7 @@ error.unsupportedFile = Der Dateityp von {0} wird nicht unterstützt. Unterstüt
 error.loadFailed = {0} konnte nicht geladen werden: {1}
 error.saveFailed = Die Datei konnte nicht gespeichert werden: {0}
 error.projectFileMissing = Die Datei {0} wurde nicht gefunden.
+error.projectPathRefused = Das Projekt verweist auf {0} auf einem anderen Computer oder auf ein Gerät. Synopio öffnet solche Pfade aus Projektdateien nicht, weil sich Windows dort mit dem eigenen Konto anmelden würde. Wer der Datei vertraut, kann sie mit „Öffnen …“ laden.
 error.clipboard = Die Zeilen konnten nicht in die Zwischenablage kopiert werden: {0}
 error.unexpected = Ein unerwarteter Fehler ist aufgetreten: {0}
 

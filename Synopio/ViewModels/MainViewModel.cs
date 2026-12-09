@@ -466,8 +466,8 @@ public sealed class MainViewModel : ObservableObject
             }
 
             // Both documents are read before either side changes, so a read error leaves the previous state intact.
-            var leftSource = await ReadProjectDocumentAsync(Left, project.Left);
-            var rightSource = await ReadProjectDocumentAsync(Right, project.Right);
+            var leftSource = await ReadProjectDocumentAsync(Left, project.Left, path);
+            var rightSource = await ReadProjectDocumentAsync(Right, project.Right, path);
 
             IgnoreCase = project.Comparison.IgnoreCase;
             IgnoreHyphens = project.Comparison.IgnoreHyphens;
@@ -495,14 +495,21 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private async Task<SourceDocument?> ReadProjectDocumentAsync(DocumentSlotViewModel slot, ProjectDocument? document)
+    private async Task<SourceDocument?> ReadProjectDocumentAsync(DocumentSlotViewModel slot, ProjectDocument? document, string projectPath)
     {
         if (document == null)
         {
             return null;
         }
 
-        if (!File.Exists(document.Path))
+        if (!ProjectPathPolicy.MayOpen(document.Path, Path.GetFullPath(projectPath)))
+        {
+            _dialogs.ShowError(Localizer.Instance.Format("error.projectPathRefused", document.Path));
+            return null;
+        }
+
+        // A file on a network drive can take long to answer, and the window has to stay responsive meanwhile.
+        if (!await Task.Run(() => File.Exists(document.Path)))
         {
             _dialogs.ShowError(Localizer.Instance.Format("error.projectFileMissing", document.Path));
             return null;

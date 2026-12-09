@@ -64,7 +64,7 @@ Settings such as the language or the window position are stored per user and are
 4. **Export as Word…** saves the synopsis as a two-column table in landscape format. If **Show changes only** is active, only changed rows are exported.
 5. **Save project…** stores the files, page ranges, options and manual corrections in a `.synopio` file, so a comparison can be continued later. A project file can also be opened by passing it to `Synopio.exe`.
 
-If the text of a PDF was extracted incorrectly, correct it on the tabs **Text of old version** and **Text of new version**. Paragraphs are separated by a blank line, a line such as `[[12]]` marks the start of page 12. The synopsis uses the corrected text, the original file stays unchanged. **Re-extract text** discards the corrections.
+If the text of a PDF was extracted incorrectly, correct it on the tabs **Text of old version** and **Text of new version**. Paragraphs are separated by a blank line, a line such as `[[12]]` marks the start of page 12. The synopsis uses the corrected text, the original file stays unchanged. **Re-extract text** discards the corrections. Corrections are kept only in a project; when closing Synopio with corrections that are not saved in a project, it asks whether to save one.
 
 | Option | Effect |
 |---|---|
@@ -196,7 +196,7 @@ Einstellungen wie die Sprache oder die Fensterposition gelten pro Benutzer und w
 4. **Als Word exportieren …** speichert die Synopse als zweispaltige Tabelle im Querformat. Ist **Nur Änderungen anzeigen** aktiv, werden nur geänderte Zeilen exportiert.
 5. **Projekt speichern …** legt Dateien, Seitenbereiche, Optionen und manuelle Korrekturen in einer `.synopio`-Datei ab, sodass ein Vergleich später weitergeführt werden kann. Eine Projektdatei lässt sich auch öffnen, indem man sie an `Synopio.exe` übergibt.
 
-Wurde der Text eines PDFs falsch ausgelesen, lässt er sich auf den Reitern **Text alte Fassung** und **Text neue Fassung** korrigieren. Absätze werden durch eine Leerzeile getrennt, eine Zeile wie `[[12]]` markiert den Beginn von Seite 12. Die Synopse verwendet den korrigierten Text, die Originaldatei bleibt unverändert. **Text neu auslesen** verwirft die Korrekturen.
+Wurde der Text eines PDFs falsch ausgelesen, lässt er sich auf den Reitern **Text alte Fassung** und **Text neue Fassung** korrigieren. Absätze werden durch eine Leerzeile getrennt, eine Zeile wie `[[12]]` markiert den Beginn von Seite 12. Die Synopse verwendet den korrigierten Text, die Originaldatei bleibt unverändert. **Text neu auslesen** verwirft die Korrekturen. Korrekturen bleiben nur in einem Projekt erhalten; wird Synopio mit Korrekturen geschlossen, die in keinem Projekt gespeichert sind, fragt es, ob ein Projekt gespeichert werden soll.
 
 | Option | Wirkung |
 |---|---|

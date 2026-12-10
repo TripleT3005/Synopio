@@ -15,6 +15,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
     private SourceDocument? _textSource;
     private string _text = string.Empty;
     private bool _isEdited;
+    private bool _hasEditsSinceProject;
     private bool _isApplyingText;
     private int? _firstPage;
     private int? _lastPage;
@@ -75,6 +76,7 @@ public sealed class DocumentSlotViewModel : ObservableObject
             if (SetProperty(ref _text, value) && !_isApplyingText)
             {
                 IsEdited = true;
+                _hasEditsSinceProject = true;
                 if (_textSource == Source)
                 {
                     // A running preparation of the same document would overwrite this edit without asking.
@@ -89,6 +91,8 @@ public sealed class DocumentSlotViewModel : ObservableObject
         get => _isEdited;
         private set => SetProperty(ref _isEdited, value);
     }
+
+    public bool HasUnsavedEdits => IsEdited && HasDocument && _hasEditsSinceProject;
 
     public bool IsBusy => _busyCount > 0;
 
@@ -215,7 +219,10 @@ public sealed class DocumentSlotViewModel : ObservableObject
         }
 
         IsEdited = document.EditedText != null;
+        _hasEditsSinceProject = false;
     }
+
+    public void MarkEditsSaved() => _hasEditsSinceProject = false;
 
     public void Clear()
     {

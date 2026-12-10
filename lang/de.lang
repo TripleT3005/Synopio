@@ -66,6 +66,7 @@ status.compareFailed = Der Vergleich ist fehlgeschlagen: {0}
 confirm.discardEdits = Der Text wurde von Hand bearbeitet. Änderungen verwerfen?
 confirm.openExport = Die Synopse wurde gespeichert. Jetzt öffnen?
 confirm.fileChanged = Die Datei {0} hat sich seit dem Speichern des Projekts geändert. Trotzdem laden?
+confirm.saveEditsBeforeClosing = Der Text wurde von Hand bearbeitet, und die Änderungen sind in keinem Projekt gespeichert. Vor dem Schließen ein Projekt speichern? Sonst gehen die Änderungen verloren.
 
 error.unsupportedFile = Der Dateityp von {0} wird nicht unterstützt. Unterstützt werden PDF, Word (DOCX), Text (TXT) und Markdown (MD).
 error.loadFailed = {0} konnte nicht geladen werden: {1}

@@ -71,6 +71,7 @@ error.unsupportedFile = The file type of {0} is not supported. Supported are PDF
 error.loadFailed = {0} could not be loaded: {1}
 error.saveFailed = The file could not be saved: {0}
 error.projectFileMissing = The file {0} was not found.
+error.projectPathRefused = The project refers to {0} on another computer or to a device. Synopio does not open such paths from project files, because Windows would sign in there with your account. If you trust the file, open it with “Open…”.
 error.clipboard = The rows could not be copied to the clipboard: {0}
 error.unexpected = An unexpected error occurred: {0}
 

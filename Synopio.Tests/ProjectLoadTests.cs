@@ -2,6 +2,7 @@ using System.IO;
 using Synopio.Engine.Comparison;
 using Synopio.Engine.Documents;
 using Synopio.Engine.Projects;
+using Synopio.Localization;
 using Synopio.ViewModels;
 
 namespace Synopio.Tests;
@@ -90,6 +91,27 @@ public class ProjectLoadTests
         Assert.Equal(string.Empty, viewModel.Right.Text);
         Assert.Empty(viewModel.Rows);
         Assert.Single(dialogs.Errors);
+    });
+
+    [Theory]
+    [InlineData(@"\\files.example.test\share\right.txt")]
+    [InlineData("//files.example.test/share/right.txt")]
+    [InlineData(@"\\?\UNC\files.example.test\share\right.txt")]
+    [InlineData(@"\\.\pipe\right")]
+    public void NetworkOrDevicePathIsRefusedAndClearsItsSide(string documentPath) => DispatcherRunner.Run(async () =>
+    {
+        using var files = new TestFiles();
+        var dialogs = new FakeDialogService();
+        var viewModel = await CreateLoadedViewModelAsync(files, dialogs);
+        var project = WriteProject(files, Document(files.Write("left.txt", "Project left.")), new ProjectDocument { Path = documentPath, Sha256 = "0" });
+
+        await viewModel.LoadProjectAsync(project);
+
+        var refusedPath = ProjectSerializer.Load(project).Right!.Path;
+        Assert.Equal(Localizer.Instance.Format("error.projectPathRefused", refusedPath), Assert.Single(dialogs.Errors));
+        Assert.Contains("Project left", viewModel.Left.Text, StringComparison.Ordinal);
+        Assert.False(viewModel.Right.HasDocument);
+        Assert.Empty(dialogs.Confirmations);
     });
 
     [Fact]

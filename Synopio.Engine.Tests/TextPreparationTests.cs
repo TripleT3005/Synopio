@@ -1,3 +1,4 @@
+using System.Globalization;
 using Synopio.Engine.Documents;
 using Synopio.Engine.Text;
 
@@ -82,6 +83,58 @@ public class TextPreparationTests
         Assert.DoesNotContain("Seite |", text, StringComparison.Ordinal);
         Assert.Contains("Inhalt 0 der Seite 3", text, StringComparison.Ordinal);
         Assert.Contains("Inhalt 5 der Seite 3", text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("§ {0}")]
+    [InlineData("Artikel {0}")]
+    [InlineData("Anlage {0}")]
+    public void NumberedHeadingsAtTheTopOfSeveralPagesAreKept(string heading)
+    {
+        string[] sentences = ["Eins", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht", "Neun", "Zehn"];
+        var lines = new List<(string, int, double)>();
+        for (var page = 1; page <= 10; page++)
+        {
+            lines.Add(("Satzung der Stadt Musterstadt", page, 20 + (page % 2 * 0.8)));
+            if (page % 3 == 0)
+            {
+                lines.Add((string.Format(CultureInfo.InvariantCulture, heading, page / 3), page, 60));
+            }
+
+            lines.Add(($"{sentences[page - 1]} ist der Text dieser Seite.", page, 74));
+            lines.Add(("Er geht hier weiter.", page, 300));
+            lines.Add(($"Seite {page} von 10", page, 800));
+        }
+
+        var text = Prepare(LayoutDocument([.. lines]));
+
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 1) + " Drei", text, StringComparison.Ordinal);
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 2) + " Sechs", text, StringComparison.Ordinal);
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 3) + " Neun", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Musterstadt", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("von 10", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RepeatedLinesAtDifferentPlacesAreKept()
+    {
+        var lines = new List<(string, int, double)>();
+        for (var page = 1; page <= 3; page++)
+        {
+            lines.Add(("Satzung der Stadt Musterstadt", page, 20));
+            for (var line = 0; line < 6; line++)
+            {
+                lines.Add(($"Inhalt {line} der Seite {page} mit genug Text", page, 300 + (line * 14)));
+            }
+
+            lines.Add(("Die Gebühr ist sofort fällig.", page, 700 + (page * 25)));
+            lines.Add(($"Seite | {page}", page, 800));
+        }
+
+        var text = Prepare(LayoutDocument([.. lines]));
+
+        Assert.Equal(3, text.Split("Die Gebühr ist sofort fällig.").Length - 1);
+        Assert.DoesNotContain("Musterstadt", text, StringComparison.Ordinal);
     }
 
     [Fact]

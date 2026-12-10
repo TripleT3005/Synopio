@@ -75,7 +75,7 @@ If the text of a PDF was extracted incorrectly, correct it on the tabs **Text of
 | Repair garbled words | See [Repairing garbled words](#repairing-garbled-words) |
 
 #### Repairing garbled words
-Many fonts draw certain letter pairs such as `fi`, `ft`, `tt` or `ti` as one combined character, a so-called ligature. Some programs store these characters incorrectly when creating a PDF, so the extracted text contains `Situa=on` instead of `Situation` or `Au>rag` instead of `Auftrag`. Synopio recognizes such words, tries the usual letter pairs and keeps the one that results in a word occurring correctly in one of the two documents. It only changes a word if such a match exists.
+Many fonts draw certain letter pairs such as `fi`, `ft`, `tt` or `ti` as one combined character, a so-called ligature. Some programs store these characters incorrectly when creating a PDF, so the extracted text contains `Situa=on` instead of `Situation` or `Au>rag` instead of `Auftrag`. Synopio recognizes such words, tries the usual letter pairs and keeps the one that results in a word occurring correctly in one of the two documents. It only changes a word if such a match exists. A punctuation mark or digit directly after a word, as in `er,`, is only treated this way if the document already contains the same character inside other garbled words. Enumeration markers such as `i)` or `aa)` always stay unchanged.
 
 Selected synopsis rows can be copied with `Ctrl+C`. **About** shows the version and the license and links to the project page. The Word export names Synopio and the version in the footer.
 
@@ -207,7 +207,7 @@ Wurde der Text eines PDFs falsch ausgelesen, lässt er sich auf den Reitern **Te
 | Verstümmelte Wörter reparieren | Siehe [Verstümmelte Wörter reparieren](#verstümmelte-wörter-reparieren) |
 
 #### Verstümmelte Wörter reparieren
-Viele Schriften stellen bestimmte Buchstabenpaare wie `fi`, `ft`, `tt` oder `ti` als ein zusammengezogenes Zeichen dar, eine sogenannte Ligatur. Manche Programme speichern diese Zeichen beim Erzeugen eines PDFs fehlerhaft, sodass im ausgelesenen Text `Situa=on` statt `Situation` oder `Au>rag` statt `Auftrag` steht. Synopio erkennt solche Wörter, probiert die üblichen Buchstabenpaare aus und übernimmt das Paar, mit dem ein Wort entsteht, das in einem der beiden Dokumente korrekt vorkommt. Ein Wort wird nur geändert, wenn es eine solche Übereinstimmung gibt.
+Viele Schriften stellen bestimmte Buchstabenpaare wie `fi`, `ft`, `tt` oder `ti` als ein zusammengezogenes Zeichen dar, eine sogenannte Ligatur. Manche Programme speichern diese Zeichen beim Erzeugen eines PDFs fehlerhaft, sodass im ausgelesenen Text `Situa=on` statt `Situation` oder `Au>rag` statt `Auftrag` steht. Synopio erkennt solche Wörter, probiert die üblichen Buchstabenpaare aus und übernimmt das Paar, mit dem ein Wort entsteht, das in einem der beiden Dokumente korrekt vorkommt. Ein Wort wird nur geändert, wenn es eine solche Übereinstimmung gibt. Ein Satzzeichen oder eine Ziffer direkt nach einem Wort, etwa in `er,`, wird nur dann so behandelt, wenn dasselbe Zeichen im Dokument schon in anderen verstümmelten Wörtern vorkommt. Aufzählungszeichen wie `i)` oder `aa)` bleiben immer unverändert.
 
 Markierte Zeilen der Synopse lassen sich mit `Strg+C` kopieren. **Info** zeigt Version und Lizenz und verlinkt die Projektseite. Der Word-Export nennt Synopio und die Version in der Fußzeile.
 

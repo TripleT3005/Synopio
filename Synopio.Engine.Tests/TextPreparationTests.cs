@@ -17,6 +17,9 @@ public class TextPreparationTests
     private static string Prepare(SourceDocument document, PreparationOptions? options = null) =>
         string.Join(" | ", TextPreparer.Prepare(document, options ?? new PreparationOptions()).Select(paragraph => paragraph.Text));
 
+    private static string PrepareWithReference(SourceDocument document, SourceDocument reference) =>
+        string.Join(" | ", TextPreparer.Prepare(document, new PreparationOptions(), reference).Select(paragraph => paragraph.Text));
+
     // Tests
     [Fact]
     public void HyphenatedWordsAreJoined()
@@ -120,6 +123,50 @@ public class TextPreparationTests
         var document = LayoutDocument(("Die MwSt beträgt 19 %, siehe BGB und eBook.", 1, 100));
 
         Assert.Equal("Die MwSt beträgt 19 %, siehe BGB und eBook.", Prepare(document));
+    }
+
+    [Fact]
+    public void PunctuationAfterWordsIsNotTakenForBrokenLigature()
+    {
+        var document = LayoutDocument(
+            ("Zahlt er, wie vereinbart, erst nach Ablauf der Frist,", 1, 100),
+            ("i) Die Behörde ist zuständig und prüft oft.", 1, 114),
+            ("o) weitere Angaben (Anlage er)", 1, 128),
+            ("aa) Fristen; Beginn: sofort! Ende? offen, wie er2 meint.", 1, 142));
+
+        Assert.Equal(
+            "Zahlt er, wie vereinbart, erst nach Ablauf der Frist, | i) Die Behörde ist zuständig und prüft oft. | o) weitere Angaben (Anlage er) | aa) Fristen; Beginn: sofort! Ende? offen, wie er2 meint.",
+            Prepare(document));
+    }
+
+    [Fact]
+    public void PunctuationAtWordEndIsRepairedWhenTheDocumentUsesItAsLigature()
+    {
+        var document = LayoutDocument(
+            ("Die Au+räge liegen vor.", 1, 100),
+            ("Neue Au+räge folgen.", 1, 114),
+            ("Alle Au+räge sind erledigt.", 1, 128),
+            ("Das Gesetz tritt in Kra+, sobald es verkündet ist.", 1, 142));
+        var reference = LayoutDocument(("Aufträge und Kraft", 1, 100));
+
+        Assert.Equal(
+            "Die Aufträge liegen vor. Neue Aufträge folgen. Alle Aufträge sind erledigt. Das Gesetz tritt in Kraft, sobald es verkündet ist.",
+            PrepareWithReference(document, reference));
+    }
+
+    [Fact]
+    public void EnumerationMarkersStayWhenTheirPunctuationIsUsedAsLigature()
+    {
+        var document = LayoutDocument(
+            ("Die Ko)en trägt die Stadt.", 1, 100),
+            ("Weitere Ko)en entstehen nicht.", 1, 114),
+            ("Das Mu)er liegt bei.", 1, 128),
+            ("i) Die Behörde ist zuständig.", 1, 142));
+        var reference = LayoutDocument(("Kosten und Muster", 1, 100));
+
+        Assert.Equal(
+            "Die Kosten trägt die Stadt. Weitere Kosten entstehen nicht. Das Muster liegt bei. | i) Die Behörde ist zuständig.",
+            PrepareWithReference(document, reference));
     }
 
     [Fact]

@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
-    // Window placement
+    // Opening and closing
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -37,6 +37,14 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        // The text tabs pass typing on with a delay, so an edit made just before closing has to be passed on now.
+        (Keyboard.FocusedElement as TextBox)?.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        if (!_viewModel.ConfirmClose())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         _placementService.Save(this);
         base.OnClosing(e);
     }

@@ -66,11 +66,13 @@ status.compareFailed = Der Vergleich ist fehlgeschlagen: {0}
 confirm.discardEdits = Der Text wurde von Hand bearbeitet. Änderungen verwerfen?
 confirm.openExport = Die Synopse wurde gespeichert. Jetzt öffnen?
 confirm.fileChanged = Die Datei {0} hat sich seit dem Speichern des Projekts geändert. Trotzdem laden?
+confirm.saveEditsBeforeClosing = Der Text wurde von Hand bearbeitet, und die Änderungen sind in keinem Projekt gespeichert. Vor dem Schließen ein Projekt speichern? Sonst gehen die Änderungen verloren.
 
 error.unsupportedFile = Der Dateityp von {0} wird nicht unterstützt. Unterstützt werden PDF, Word (DOCX), Text (TXT) und Markdown (MD).
 error.loadFailed = {0} konnte nicht geladen werden: {1}
 error.saveFailed = Die Datei konnte nicht gespeichert werden: {0}
 error.projectFileMissing = Die Datei {0} wurde nicht gefunden.
+error.projectPathRefused = Das Projekt verweist auf {0} auf einem anderen Computer oder auf ein Gerät. Synopio öffnet solche Pfade aus Projektdateien nicht, weil sich Windows dort mit dem eigenen Konto anmelden würde. Wer der Datei vertraut, kann sie mit „Öffnen …“ laden.
 error.clipboard = Die Zeilen konnten nicht in die Zwischenablage kopiert werden: {0}
 error.unexpected = Ein unerwarteter Fehler ist aufgetreten: {0}
 

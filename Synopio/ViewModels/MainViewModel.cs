@@ -415,12 +415,27 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private void SaveProject()
+    public bool ConfirmClose()
+    {
+        if (!Left.HasUnsavedEdits && !Right.HasUnsavedEdits)
+        {
+            return true;
+        }
+
+        return _dialogs.AskToSave(Localizer.Instance["confirm.saveEditsBeforeClosing"]) switch
+        {
+            SaveChoice.Save => SaveProject(),
+            SaveChoice.Discard => true,
+            _ => false,
+        };
+    }
+
+    private bool SaveProject()
     {
         var path = _dialogs.SaveFile($"{Localizer.Instance["filter.project"]}|*{SynopioProject.FileExtension}", Localizer.Instance["project.defaultFileName"] + SynopioProject.FileExtension);
         if (path == null)
         {
-            return;
+            return false;
         }
 
         try
@@ -431,11 +446,15 @@ public sealed class MainViewModel : ObservableObject
                 Right = Right.ToProjectDocument(),
                 Comparison = ComparisonOptions,
             });
+            Left.MarkEditsSaved();
+            Right.MarkEditsSaved();
             Status = Localizer.Instance.Format("status.projectSaved", Path.GetFileName(path));
+            return true;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             _dialogs.ShowError(Localizer.Instance.Format("error.saveFailed", exception.Message));
+            return false;
         }
     }
 
@@ -466,8 +485,8 @@ public sealed class MainViewModel : ObservableObject
             }
 
             // Both documents are read before either side changes, so a read error leaves the previous state intact.
-            var leftSource = await ReadProjectDocumentAsync(Left, project.Left);
-            var rightSource = await ReadProjectDocumentAsync(Right, project.Right);
+            var leftSource = await ReadProjectDocumentAsync(Left, project.Left, path);
+            var rightSource = await ReadProjectDocumentAsync(Right, project.Right, path);
 
             IgnoreCase = project.Comparison.IgnoreCase;
             IgnoreHyphens = project.Comparison.IgnoreHyphens;
@@ -495,14 +514,21 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    private async Task<SourceDocument?> ReadProjectDocumentAsync(DocumentSlotViewModel slot, ProjectDocument? document)
+    private async Task<SourceDocument?> ReadProjectDocumentAsync(DocumentSlotViewModel slot, ProjectDocument? document, string projectPath)
     {
         if (document == null)
         {
             return null;
         }
 
-        if (!File.Exists(document.Path))
+        if (!ProjectPathPolicy.MayOpen(document.Path, Path.GetFullPath(projectPath)))
+        {
+            _dialogs.ShowError(Localizer.Instance.Format("error.projectPathRefused", document.Path));
+            return null;
+        }
+
+        // A file on a network drive can take long to answer, and the window has to stay responsive meanwhile.
+        if (!await Task.Run(() => File.Exists(document.Path)))
         {
             _dialogs.ShowError(Localizer.Instance.Format("error.projectFileMissing", document.Path));
             return null;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Synopio.Engine.Documents;
 using Synopio.Engine.Text;
 
@@ -16,6 +17,9 @@ public class TextPreparationTests
 
     private static string Prepare(SourceDocument document, PreparationOptions? options = null) =>
         string.Join(" | ", TextPreparer.Prepare(document, options ?? new PreparationOptions()).Select(paragraph => paragraph.Text));
+
+    private static string PrepareWithReference(SourceDocument document, SourceDocument reference) =>
+        string.Join(" | ", TextPreparer.Prepare(document, new PreparationOptions(), reference).Select(paragraph => paragraph.Text));
 
     // Tests
     [Fact]
@@ -81,6 +85,58 @@ public class TextPreparationTests
         Assert.Contains("Inhalt 5 der Seite 3", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("§ {0}")]
+    [InlineData("Artikel {0}")]
+    [InlineData("Anlage {0}")]
+    public void NumberedHeadingsAtTheTopOfSeveralPagesAreKept(string heading)
+    {
+        string[] sentences = ["Eins", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht", "Neun", "Zehn"];
+        var lines = new List<(string, int, double)>();
+        for (var page = 1; page <= 10; page++)
+        {
+            lines.Add(("Satzung der Stadt Musterstadt", page, 20 + (page % 2 * 0.8)));
+            if (page % 3 == 0)
+            {
+                lines.Add((string.Format(CultureInfo.InvariantCulture, heading, page / 3), page, 60));
+            }
+
+            lines.Add(($"{sentences[page - 1]} ist der Text dieser Seite.", page, 74));
+            lines.Add(("Er geht hier weiter.", page, 300));
+            lines.Add(($"Seite {page} von 10", page, 800));
+        }
+
+        var text = Prepare(LayoutDocument([.. lines]));
+
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 1) + " Drei", text, StringComparison.Ordinal);
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 2) + " Sechs", text, StringComparison.Ordinal);
+        Assert.Contains(string.Format(CultureInfo.InvariantCulture, heading, 3) + " Neun", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Musterstadt", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("von 10", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RepeatedLinesAtDifferentPlacesAreKept()
+    {
+        var lines = new List<(string, int, double)>();
+        for (var page = 1; page <= 3; page++)
+        {
+            lines.Add(("Satzung der Stadt Musterstadt", page, 20));
+            for (var line = 0; line < 6; line++)
+            {
+                lines.Add(($"Inhalt {line} der Seite {page} mit genug Text", page, 300 + (line * 14)));
+            }
+
+            lines.Add(("Die Gebühr ist sofort fällig.", page, 700 + (page * 25)));
+            lines.Add(($"Seite | {page}", page, 800));
+        }
+
+        var text = Prepare(LayoutDocument([.. lines]));
+
+        Assert.Equal(3, text.Split("Die Gebühr ist sofort fällig.").Length - 1);
+        Assert.DoesNotContain("Musterstadt", text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void PageRangeIsApplied()
     {
@@ -120,6 +176,50 @@ public class TextPreparationTests
         var document = LayoutDocument(("Die MwSt beträgt 19 %, siehe BGB und eBook.", 1, 100));
 
         Assert.Equal("Die MwSt beträgt 19 %, siehe BGB und eBook.", Prepare(document));
+    }
+
+    [Fact]
+    public void PunctuationAfterWordsIsNotTakenForBrokenLigature()
+    {
+        var document = LayoutDocument(
+            ("Zahlt er, wie vereinbart, erst nach Ablauf der Frist,", 1, 100),
+            ("i) Die Behörde ist zuständig und prüft oft.", 1, 114),
+            ("o) weitere Angaben (Anlage er)", 1, 128),
+            ("aa) Fristen; Beginn: sofort! Ende? offen, wie er2 meint.", 1, 142));
+
+        Assert.Equal(
+            "Zahlt er, wie vereinbart, erst nach Ablauf der Frist, | i) Die Behörde ist zuständig und prüft oft. | o) weitere Angaben (Anlage er) | aa) Fristen; Beginn: sofort! Ende? offen, wie er2 meint.",
+            Prepare(document));
+    }
+
+    [Fact]
+    public void PunctuationAtWordEndIsRepairedWhenTheDocumentUsesItAsLigature()
+    {
+        var document = LayoutDocument(
+            ("Die Au+räge liegen vor.", 1, 100),
+            ("Neue Au+räge folgen.", 1, 114),
+            ("Alle Au+räge sind erledigt.", 1, 128),
+            ("Das Gesetz tritt in Kra+, sobald es verkündet ist.", 1, 142));
+        var reference = LayoutDocument(("Aufträge und Kraft", 1, 100));
+
+        Assert.Equal(
+            "Die Aufträge liegen vor. Neue Aufträge folgen. Alle Aufträge sind erledigt. Das Gesetz tritt in Kraft, sobald es verkündet ist.",
+            PrepareWithReference(document, reference));
+    }
+
+    [Fact]
+    public void EnumerationMarkersStayWhenTheirPunctuationIsUsedAsLigature()
+    {
+        var document = LayoutDocument(
+            ("Die Ko)en trägt die Stadt.", 1, 100),
+            ("Weitere Ko)en entstehen nicht.", 1, 114),
+            ("Das Mu)er liegt bei.", 1, 128),
+            ("i) Die Behörde ist zuständig.", 1, 142));
+        var reference = LayoutDocument(("Kosten und Muster", 1, 100));
+
+        Assert.Equal(
+            "Die Kosten trägt die Stadt. Weitere Kosten entstehen nicht. Das Muster liegt bei. | i) Die Behörde ist zuständig.",
+            PrepareWithReference(document, reference));
     }
 
     [Fact]

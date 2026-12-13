@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -15,6 +16,7 @@ internal static partial class LigatureRepair
     // Fields
     private static readonly string[] CombiningMarks = ["\u0308", "\u0301", "\u0300", "\u0302"];
     private static readonly string[] Candidates = ["ti", "tt", "ft", "tf", "fi", "fl", "ff", "ffi", "ffl", "fj", "tl", "th", "st"];
+    private static readonly IReadOnlyDictionary<char, string> NoKnownGlyphs = ReadOnlyDictionary<char, string>.Empty;
 
     // Methods
     public static List<string> Apply(IReadOnlyList<string> lines, IEnumerable<string>? referenceLines = null)
@@ -22,7 +24,7 @@ internal static partial class LigatureRepair
         var reference = referenceLines?.ToList() ?? [];
         var vocabulary = BuildVocabulary(lines.Concat(reference));
         var votes = new Dictionary<char, Dictionary<string, int>>();
-        var repaired = lines.Select(line => SuspiciousWordPattern().Replace(line, match => ResolveByVocabulary(match.Value, vocabulary, votes))).ToList();
+        var repaired = lines.Select(line => SuspiciousWordPattern().Replace(line, match => ResolveByVocabulary(match.Value, vocabulary, votes, NoKnownGlyphs))).ToList();
 
         var mapping = votes
             .Select(vote => (Glyph: vote.Key, Best: vote.Value.MaxBy(pair => pair.Value), Total: vote.Value.Values.Sum()))
@@ -35,20 +37,27 @@ internal static partial class LigatureRepair
         }
 
         vocabulary = BuildVocabulary(repaired.Concat(reference));
-        repaired = [.. repaired.Select(line => SuspiciousWordPattern().Replace(line, match => ResolveByVocabulary(match.Value, vocabulary, votes)))];
+        repaired = [.. repaired.Select(line => SuspiciousWordPattern().Replace(line, match => ResolveByVocabulary(match.Value, vocabulary, votes, mapping)))];
         return [.. repaired.Select(line => JoinSplitWords(line, vocabulary))];
     }
 
-    private static string ResolveByVocabulary(string word, Dictionary<string, int> vocabulary, Dictionary<char, Dictionary<string, int>> votes)
+    private static string ResolveByVocabulary(string word, Dictionary<string, int> vocabulary, Dictionary<char, Dictionary<string, int>> votes, IReadOnlyDictionary<char, string> knownGlyphs)
     {
-        var positions = SuspiciousPositions(word, lenient: true).ToList();
+        if (EnumerationMarkerPattern().IsMatch(word))
+        {
+            return word;
+        }
+
+        var positions = SuspiciousPositions(word, knownGlyphs).ToList();
         if (positions.Count != 1)
         {
             return word;
         }
 
         var position = positions[0];
-        var options = Candidates
+        var glyph = word[position];
+        IEnumerable<string> candidates = NeedsLetterAfter(glyph) && knownGlyphs.TryGetValue(glyph, out var knownCandidate) ? [knownCandidate] : Candidates;
+        var options = candidates
             .Select(candidate => (Candidate: candidate, Word: string.Concat(word.AsSpan(0, position), candidate, word.AsSpan(position + 1)), Position: position))
             .ToList();
 
@@ -74,7 +83,6 @@ internal static partial class LigatureRepair
             return best.Word;
         }
 
-        var glyph = word[position];
         if (!votes.TryGetValue(glyph, out var glyphVotes))
         {
             glyphVotes = [];
@@ -104,7 +112,7 @@ internal static partial class LigatureRepair
 
     private static string ApplyMapping(string word, Dictionary<char, string> mapping)
     {
-        var positions = SuspiciousPositions(word, lenient: false).ToHashSet();
+        var positions = SuspiciousPositions(word, NoKnownGlyphs).ToHashSet();
         if (positions.Count == 0 || positions.Any(position => !mapping.ContainsKey(word[position])))
         {
             return word;
@@ -141,7 +149,9 @@ internal static partial class LigatureRepair
             return match.Value;
         });
 
-    private static IEnumerable<int> SuspiciousPositions(string word, bool lenient)
+    // Punctuation and digits after a word are normally just that. They count as a broken ligature
+    // only when the document already uses the same glyph as one inside words (knownGlyphs).
+    private static IEnumerable<int> SuspiciousPositions(string word, IReadOnlyDictionary<char, string> knownGlyphs)
     {
         for (var index = 1; index < word.Length; index++)
         {
@@ -162,13 +172,15 @@ internal static partial class LigatureRepair
                 continue;
             }
 
-            var needsLetterAfter = char.IsDigit(current) || CommonPunctuation.Contains(current, StringComparison.Ordinal);
-            if (char.IsLower(next) || (atWordEnd && (lenient || !needsLetterAfter)))
+            if (char.IsLower(next) || (atWordEnd && (!NeedsLetterAfter(current) || knownGlyphs.ContainsKey(current))))
             {
                 yield return index;
             }
         }
     }
+
+    private static bool NeedsLetterAfter(char glyph) =>
+        char.IsDigit(glyph) || CommonPunctuation.Contains(glyph, StringComparison.Ordinal);
 
     private static Dictionary<string, int> BuildVocabulary(IEnumerable<string> lines)
     {
@@ -195,6 +207,9 @@ internal static partial class LigatureRepair
 
     [GeneratedRegex(@"(?<![\p{L}\p{N}])\p{L}+(?![\p{L}\p{N}])")]
     private static partial Regex WordPattern();
+
+    [GeneratedRegex(@"^\p{L}{1,2}\)$")]
+    private static partial Regex EnumerationMarkerPattern();
 
     [GeneratedRegex(@"(?<![\p{L}\p{N}])(?<head>\p{L}{2,}) (?<tail>\p{Ll}{2,})(?![\p{L}\p{N}])")]
     private static partial Regex SplitWordPattern();

@@ -4,7 +4,7 @@ All notable changes to Synopio, grouped by version in the style of [Keep a Chang
 
 Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `dev`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
 
-## [Unreleased]
+## [0.1.7] - 2026-12-13
 
 ### English
 

@@ -142,7 +142,7 @@
       "synopio": {
         "type": "Project",
         "dependencies": {
-          "Synopio.Engine": "[0.1.6, )"
+          "Synopio.Engine": "[0.1.7, )"
         }
       },
       "synopio.engine": {

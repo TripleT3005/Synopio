@@ -4,6 +4,18 @@ All notable changes to Synopio, grouped by version in the style of [Keep a Chang
 
 Alle wichtigen Änderungen an Synopio, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `dev`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
 
+## [Unreleased]
+
+### English
+
+#### Changed
+- Updated third-party components: Markdig 1.8.0 for reading Markdown files, with fixes for tables, lists and code spans.
+
+### Deutsch
+
+#### Geändert
+- Fremdkomponenten aktualisiert: Markdig 1.8.0 zum Lesen von Markdown-Dateien, mit Korrekturen bei Tabellen, Listen und Code-Abschnitten.
+
 ## [0.1.7] - 2026-12-13
 
 ### English
